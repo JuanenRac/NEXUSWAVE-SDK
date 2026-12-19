@@ -1,0 +1,13 @@
+{
+  "inputs": [
+    "Your application"
+  ],
+  "repository": "NEXUSWAVE-SDK",
+  "modules": [
+    "TypeScript client",
+    "Python client"
+  ],
+  "outputs": [
+    "NEXUSWAVE-SERVER"
+  ]
+}
