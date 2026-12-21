@@ -5,9 +5,19 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.request
 from typing import Any
 from urllib.parse import urljoin, urlsplit
+
+
+class NexuswaveError(Exception):
+    """The server answered with an error: the HTTP status and the error code it gave."""
+
+    def __init__(self, status: int, code: str) -> None:
+        super().__init__(f"NEXUSWAVE request failed with status {status} ({code})")
+        self.status = status
+        self.code = code
 
 
 class NexuswaveClient:
@@ -27,8 +37,18 @@ class NexuswaveClient:
             headers = {"content-type": "application/json", "authorization": f"Bearer {self.ingest_token}"}
             data = json.dumps(body).encode("utf-8")
         request = urllib.request.Request(urljoin(self.base_url, path), data=data, headers=headers)
-        with urllib.request.urlopen(request, timeout=self.timeout) as response:
-            return json.load(response)
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            code = "unknown"
+            try:
+                found = json.load(error).get("error")
+                if isinstance(found, str):
+                    code = found
+            except (ValueError, AttributeError):
+                pass
+            raise NexuswaveError(error.code, code) from None
 
     def info(self) -> dict[str, str]:
         return self._request("/api/v1/info")

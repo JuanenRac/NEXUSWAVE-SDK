@@ -4,6 +4,11 @@
 
 - The project manifest states its level of evidence (`evidence`: `none`, nothing has been shown to work on a bench or in use) and whether the repository depends on hardware (`hardware_bound`: `false`).
 
+### Added
+
+- Both clients raise a typed error (`NexuswaveError`) that carries the HTTP status and the error code the server gave, such as `unauthorized` or `rejected`, instead of a bare failure.
+- `make_envelope` (Python) and `makeEnvelope` (TypeScript) build a message with the schema version, a new message id and the time, and refuse a channel, a source or a timestamp the server would reject. Checked only against the server contract in simulation.
+
 ### Changed
 
 - The banner has the same composition as in the sister ecosystem: the emblem on the left, the name, the group and the technologies.

@@ -1,6 +1,16 @@
 // NEXUSWAVE-SDK - TypeScript client of the NEXUSWAVE server API.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
+export { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
+
+/** The server answered with an error: the HTTP status and the error code it gave. */
+export class NexuswaveError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(`NEXUSWAVE request failed with status ${status} (${code})`);
+    this.name = "NexuswaveError";
+  }
+}
+
 export interface NodeState {
   node_id: string;
   last_seen_ms: number;
@@ -13,7 +23,16 @@ export class NexuswaveClient {
 
   private async request(path: string, init?: RequestInit): Promise<unknown> {
     const response = await this.fetcher(new URL(path, this.baseUrl), init);
-    if (!response.ok) throw new Error(`NEXUSWAVE request failed with status ${response.status}`);
+    if (!response.ok) {
+      let code = "unknown";
+      try {
+        const found = ((await response.json()) as { error?: unknown }).error;
+        if (typeof found === "string") code = found;
+      } catch {
+        // the body is not JSON: the status is all there is
+      }
+      throw new NexuswaveError(response.status, code);
+    }
     return response.json();
   }
 
