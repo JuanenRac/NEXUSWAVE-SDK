@@ -20,9 +20,14 @@ test("a timeout that is not a positive number is refused", () => {
 });
 
 test("a server that never answers ends in an error after the timeout", async () => {
+  // The timer of AbortSignal.timeout does not keep the process alive; a real request does it with its socket.
   const silent: typeof fetch = (_input, init) =>
     new Promise((_resolve, reject) => {
-      init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      const socket = setInterval(() => {}, 1000);
+      init?.signal?.addEventListener("abort", () => {
+        clearInterval(socket);
+        reject(init.signal?.reason);
+      });
     });
   const client = new NexuswaveClient("http://127.0.0.1:18090", null, silent, 30);
   const started = Date.now();
