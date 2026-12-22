@@ -39,6 +39,14 @@ NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, u
 
 Bibliotheken, mit denen andere Programme über die dokumentierte Schnittstelle mit NEXUSWAVE-SERVER sprechen, in TypeScript und Python. Sie rufen nur die API auf und enthalten keine Server- oder Knotenlogik. Beide Clients lesen GET /api/v1/chain streng, lösen typisierte Fehler mit dem Servercode aus und erzeugen gültige Nachrichtenumschläge; nur gegen einen Ersatzserver in der Simulation erprobt.
 
+## Bildschirmfotos
+
+<p align="center">
+  <img src="docs/screenshots/sdk-chain-example.png" alt="Echte Ausgabe von examples/chain.py gegen den Server, mit simulierten Daten." width="100%">
+</p>
+
+<p align="center"><em>Echte Ausgabe von examples/chain.py gegen den Server, mit simulierten Daten.</em></p>
+
 ## Projektstatus
 
 🟢 Fertig und geprüft · 🟡 Funktioniert mit bekannten Grenzen · 🟠 Teilweise oder ungeprüft · 🔴 Nicht vorhanden

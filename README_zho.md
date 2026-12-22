@@ -39,6 +39,14 @@ NEXUSWAVE 是用于生成、处理、分发、监测和控制模拟调频广播�
 
 让其他程序通过有文档的接口与 NEXUSWAVE-SERVER 通信的 TypeScript 与 Python 库。仅调用 API，不含服务器或节点逻辑。 两个客户端都会严格读取 GET /api/v1/chain，抛出带服务器错误码的类型化错误，并构造有效的消息信封；仅针对仿真中的替身服务器测试过。
 
+## 界面截图
+
+<p align="center">
+  <img src="docs/screenshots/sdk-chain-example.png" alt="examples/chain.py 连接服务器的真实输出，数据为模拟。" width="100%">
+</p>
+
+<p align="center"><em>examples/chain.py 连接服务器的真实输出，数据为模拟。</em></p>
+
 ## 项目状态
 
 🟢 已完成并验证 · 🟡 可用但有已知限制 · 🟠 部分完成或未验证 · 🔴 未完成
