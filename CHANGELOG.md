@@ -4,6 +4,7 @@
 
 - Python and TypeScript clients cover signing in, the own account and its second factor, the accounts, the audit log, backup and restore, and the updates of the server and Studio, with a session or the administrator token (`docs/ACCOUNTS.md`).
 - Tests of both clients against a real server, and a check that the client and the server contract have the same routes. CI builds the current `main` of NEXUSWAVE-SERVER.
+- README (eight languages): say that both clients can send the read token and listen to the event socket.
 - The default port of NEXUSWAVE-SERVER is now 18190 (it was 18090, which another program of the same machine uses); the defaults and examples here follow.
 - Screenshots in the eight READMEs, taken from the running software (`docs/screenshots/`); the captions say where the data comes from. The `Screenshots` workflow of NEXUSWAVE-DOCS takes them again.
 - Both clients can send the read token of a server set up with `NEXUSWAVE_READ_TOKEN`: the TypeScript client takes it as a fifth constructor argument and the Python client as `read_token`. It is kept in memory, sent only as a bearer header on the read routes (never in the address, never to a redirection) and refused if it cannot travel in a header, without repeating it in the error.
