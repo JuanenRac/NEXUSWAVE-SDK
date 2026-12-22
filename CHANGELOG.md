@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `renew_recovery_codes` (Python) and `renewRecoveryCodes` (TypeScript) replace the two-factor recovery codes; the route check no longer leaves this route out.
 - Python and TypeScript clients cover signing in, the own account and its second factor, the accounts, the audit log, backup and restore, and the updates of the server and Studio, with a session or the administrator token (`docs/ACCOUNTS.md`).
 - Tests of both clients against a real server, and a check that the client and the server contract have the same routes. CI builds the current `main` of NEXUSWAVE-SERVER.
 - README (eight languages): say that both clients can send the read token and listen to the event socket.

@@ -34,8 +34,6 @@ from nexuswave_sdk import NexuswaveClient, NexuswaveError
 
 SERVER_DIR = os.environ.get("NEXUSWAVE_SERVER_DIR", "")
 SKIP = "NEXUSWAVE_SERVER_DIR is not set; the tests against a real server are skipped"
-# Routes of the second factor that this SDK does not cover yet.
-NOT_COVERED = re.compile(r"recover|qr", re.IGNORECASE)
 
 
 def one_time_code(secret: str, offset: int = 0) -> str:
@@ -103,13 +101,16 @@ class ServerTest(unittest.TestCase):
         ana.change_password(password, changed)
 
         secret = ana.setup_two_factor(changed)["secret"]
-        ana.confirm_two_factor(one_time_code(secret))
+        first = ana.confirm_two_factor(one_time_code(secret))["recovery_codes"]
         ana.logout()
         self.refused("unauthorized", ana.me)
         self.refused("code_required", lambda: ana.login("ana", changed))
         # A code is not accepted twice: the next one is inside the tolerance of the server.
         ana.login("ana", changed, one_time_code(secret, 1))
         self.assertTrue(ana.me()["totp"])
+        renewed = ana.renew_recovery_codes(changed)["recovery_codes"]
+        self.assertTrue(renewed)
+        self.assertFalse(set(renewed) & set(first))
         ana.disable_two_factor(changed)
         self.assertFalse(ana.me()["totp"])
 
@@ -197,6 +198,7 @@ class ContractTest(unittest.TestCase):
             for call in (
                 sdk.info, sdk.nodes, sdk.chain, lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
                 lambda: sdk.change_password("a", "b"), lambda: sdk.setup_two_factor("p"), lambda: sdk.confirm_two_factor("0"),
+                lambda: sdk.renew_recovery_codes("p"),
                 lambda: sdk.disable_two_factor("p"), sdk.users, lambda: sdk.create_user("n", "p", "admin"),
                 lambda: sdk.change_user("n", role="admin"), lambda: sdk.delete_user("n"), sdk.audit, lambda: sdk.backup("p"),
                 lambda: sdk.restore({}, "p"), sdk.update_status, lambda: sdk.check_update("server"),
@@ -215,7 +217,7 @@ class ContractTest(unittest.TestCase):
         unknown = [f"{used} {url}" for used, url in sent if not any(used == m and matches(p, url) for m, p in routes)]
         self.assertEqual(unknown, [], "a client call reaches a route that is not in the contract")
         # The liveness probe and the event socket are not calls of the client.
-        missing = sorted(f"{m} {p}" for m, p in routes - reached if p != "/healthz" and not NOT_COVERED.search(p))
+        missing = sorted(f"{m} {p}" for m, p in routes - reached if p != "/healthz")
         self.assertEqual(missing, [], "a route of the contract has no client call")
 
 
