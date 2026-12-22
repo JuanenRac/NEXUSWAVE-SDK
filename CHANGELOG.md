@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- READMEs regenerated from the shared source: the description now also mentions the audio chain status.
 - The project manifest states its level of evidence (`evidence`: `none`, nothing has been shown to work on a bench or in use) and whether the repository depends on hardware (`hardware_bound`: `false`).
 
 ### Added
