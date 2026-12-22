@@ -6,6 +6,7 @@
 
 ### Added
 
+- `chain()` in both clients reads `GET /api/v1/chain` strictly: a node with a missing or extra field, a value out of range or a wrong type is left out, and an answer that is not a chain status is refused. Checked only against a stand-in server in simulation; the examples are `examples/chain.py` and `examples/chain.ts`.
 - Both clients raise a typed error (`NexuswaveError`) that carries the HTTP status and the error code the server gave, such as `unauthorized` or `rejected`, instead of a bare failure.
 - `make_envelope` (Python) and `makeEnvelope` (TypeScript) build a message with the schema version, a new message id and the time, and refuse a channel, a source or a timestamp the server would reject. Checked only against the server contract in simulation.
 

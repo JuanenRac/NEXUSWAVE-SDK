@@ -1,6 +1,9 @@
 // NEXUSWAVE-SDK - TypeScript client of the NEXUSWAVE server API.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
+import { readChain, type ChainStatus } from "./chain";
+
+export { readChain, validChainNode, type ChainNode, type ChainStatus } from "./chain";
 export { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
 
 /** The server answered with an error: the HTTP status and the error code it gave. */
@@ -42,6 +45,11 @@ export class NexuswaveClient {
 
   async nodes(): Promise<NodeState[]> {
     return ((await this.request("/api/v1/nodes")) as { nodes: NodeState[] }).nodes;
+  }
+
+  /** Status of the audio chain; the nodes that do not follow the contract are left out. */
+  async chain(): Promise<ChainStatus> {
+    return readChain(await this.request("/api/v1/chain"));
   }
 
   async send(message: Record<string, unknown>): Promise<void> {

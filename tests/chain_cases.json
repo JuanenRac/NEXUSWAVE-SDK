@@ -1,0 +1,25 @@
+{
+  "valid_node": {
+    "node_id": "ip-mpx-1",
+    "level_dbfs": -12.5,
+    "clock_drift_ppm": 3.2,
+    "rtp": {"received": 100, "lost": 1, "reordered": 2},
+    "peak_limiter": {"enabled": true, "active": false},
+    "rds": {"pi": "C0DE", "ps": "NEXUS"},
+    "updated_ms": 1700000000000
+  },
+  "bad_patches": [
+    {"name": "extra field", "set": {"extra": 1}},
+    {"name": "bad node id", "set": {"node_id": "Bad Node"}},
+    {"name": "level above full scale", "set": {"level_dbfs": 0.5}},
+    {"name": "level as text", "set": {"level_dbfs": "-3"}},
+    {"name": "drift as boolean", "set": {"clock_drift_ppm": true}},
+    {"name": "negative counter", "set": {"rtp": {"received": -1, "lost": 0, "reordered": 0}}},
+    {"name": "fractional counter", "set": {"rtp": {"received": 1.5, "lost": 0, "reordered": 0}}},
+    {"name": "missing counter", "set": {"rtp": {"received": 1, "lost": 0}}},
+    {"name": "limiter flag as number", "set": {"peak_limiter": {"enabled": 1, "active": false}}},
+    {"name": "lower case PI", "set": {"rds": {"pi": "c0de", "ps": ""}}},
+    {"name": "PS too long", "set": {"rds": {"pi": "C0DE", "ps": "NINECHARS"}}},
+    {"name": "negative time", "set": {"updated_ms": -1}}
+  ]
+}
