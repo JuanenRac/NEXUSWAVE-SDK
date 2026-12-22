@@ -39,6 +39,14 @@ NEXUSWAVEは、アナログFM放送を生成、処理、配信、監視、制御
 
 他のプログラムが文書化されたインターフェースを通じてNEXUSWAVE-SERVERと通信するためのTypeScriptとPythonのライブラリです。APIを呼び出すだけで、サーバーやノードの処理は含みません。 どちらのクライアントも GET /api/v1/chain を厳密に読み取り、サーバーのコードを含む型付きエラーを発生させ、有効なメッセージエンベロープを作成します。確認は模擬サーバーを使った試験のみです。
 
+## スクリーンショット
+
+<p align="center">
+  <img src="docs/screenshots/sdk-chain-example.png" alt="サーバーに対して実行した examples/chain.py の実際の出力（模擬データ）。" width="100%">
+</p>
+
+<p align="center"><em>サーバーに対して実行した examples/chain.py の実際の出力（模擬データ）。</em></p>
+
 ## プロジェクトの状況
 
 🟢 完了・検証済み · 🟡 既知の制限付きで動作 · 🟠 一部のみ、または未検証 · 🔴 未対応
