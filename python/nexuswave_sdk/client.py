@@ -7,10 +7,12 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from nexuswave_sdk.chain import read_chain
+from nexuswave_sdk.events import iter_node_lists
 
 
 class NexuswaveError(Exception):
@@ -23,9 +25,16 @@ class NexuswaveError(Exception):
 
 
 class NexuswaveClient:
-    def __init__(self, base_url: str, ingest_token: str | None = None, timeout: float = 5.0) -> None:
+    def __init__(
+        self, base_url: str, ingest_token: str | None = None, timeout: float = 5.0, *, read_token: str | None = None
+    ) -> None:
+        """``read_token`` is the NEXUSWAVE_READ_TOKEN of the server, if it has one: it is only kept in memory."""
         if urlsplit(base_url).scheme not in {"http", "https"}:
             raise ValueError("the server address must be http or https")
+        # The value is never put in the message: errors end up in logs.
+        if read_token and not all("!" <= char <= "~" for char in read_token):
+            raise ValueError("the read token must be printable ASCII without spaces")
+        self._read_token = read_token or None
         self.base_url = base_url
         self.ingest_token = ingest_token
         self.timeout = timeout
@@ -39,6 +48,9 @@ class NexuswaveClient:
             headers = {"content-type": "application/json", "authorization": f"Bearer {self.ingest_token}"}
             data = json.dumps(body).encode("utf-8")
         request = urllib.request.Request(urljoin(self.base_url, path), data=data, headers=headers)
+        if body is None and self._read_token is not None:
+            # Unredirected: a redirection must not carry the token to another address.
+            request.add_unredirected_header("Authorization", f"Bearer {self._read_token}")
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 return json.load(response)
@@ -63,6 +75,13 @@ class NexuswaveClient:
     def chain(self) -> dict[str, Any]:
         """Status of the audio chain; the nodes that do not follow the contract are left out."""
         return read_chain(self._request("/api/v1/chain"))
+
+    def events(self, idle_timeout: float | None = None) -> Iterator[list[dict[str, Any]]]:
+        """Node lists of the event socket, one for each message, until the server closes it.
+
+        ``idle_timeout`` limits the wait between two messages (no limit by default); the connection itself has ``timeout``.
+        """
+        return iter_node_lists(self.base_url, self._read_token, self.timeout, idle_timeout)
 
     def send(self, message: dict[str, Any]) -> None:
         self._request("/api/v1/messages", message)
