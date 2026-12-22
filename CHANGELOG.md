@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- README (eight languages): say that both clients can send the read token and listen to the event socket.
 - The default port of NEXUSWAVE-SERVER is now 18190 (it was 18090, which another program of the same machine uses); the defaults and examples here follow.
 - Screenshots in the eight READMEs, taken from the running software (`docs/screenshots/`); the captions say where the data comes from. The `Screenshots` workflow of NEXUSWAVE-DOCS takes them again.
 
