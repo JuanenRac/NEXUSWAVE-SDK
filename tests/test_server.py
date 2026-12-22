@@ -140,6 +140,20 @@ class ServerTest(unittest.TestCase):
         self.refused("unauthorized", root.me)
         NexuswaveClient(self.url).login("ana", password)
 
+    def test_the_server_panel(self) -> None:
+        admin = self.admin()
+        self.assertIn("health", admin.server_info())
+        self.assertLessEqual(len(admin.server_logs(1)["lines"]), 1)
+        self.assertIn("settings", admin.diagnostics())
+        # Restarting is off unless the server is set for it.
+        self.refused("restart_off", lambda: admin.restart_server(confirm=True))
+        password = secrets.token_urlsafe(16)
+        admin.create_user("root", password, "admin")
+        admin.create_user("ana", password, "observer")
+        ana = NexuswaveClient(self.url)
+        ana.login("ana", password)
+        self.refused("forbidden", ana.server_logs)
+
     def test_updates_from_github_and_by_package_against_the_simulated_machine(self) -> None:
         admin = self.admin()
         self.assertTrue(admin.update_status()["enabled"])
@@ -198,6 +212,7 @@ class ContractTest(unittest.TestCase):
                 sdk.info, sdk.nodes, sdk.chain, lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
                 lambda: sdk.change_password("a", "b"), lambda: sdk.setup_two_factor("p"), lambda: sdk.confirm_two_factor("0"),
                 lambda: sdk.disable_two_factor("p"), sdk.users, lambda: sdk.create_user("n", "p", "admin"),
+                sdk.server_info, sdk.server_logs, sdk.diagnostics, sdk.restart_server,
                 lambda: sdk.change_user("n", role="admin"), lambda: sdk.delete_user("n"), sdk.audit, lambda: sdk.backup("p"),
                 lambda: sdk.restore({}, "p"), sdk.update_status, lambda: sdk.check_update("server"),
                 lambda: sdk.upload_update("server", b"", "s"), lambda: sdk.apply_update("p", "server"),
