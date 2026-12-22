@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Manual build workflow (`.github/workflows/package-build.yml`): the Python wheel and nexuswave-sdk-<version>.tgz (dist, package.json, LICENSE), with `SHA256SUMS`, a build manifest and a build-provenance attestation. It signs and publishes nothing.
+
 - TypeScript client: the address must be http or https (as in the Python client) and every request ends after a timeout (5 s by default, a fourth constructor argument), so a server that never answers no longer holds the caller for ever. Tests in `tests/client_guards.test.ts`.
 - Python client: `make_envelope` now refuses a source id with a trailing newline (such as `"a\n"`), as the server does: the id pattern is matched in full (`fullmatch`) instead of with `$`, which accepted it. The test that marked this as a known failure is now a normal test.
 - Python client: the HTTP error response is closed after its body is read, so a server error no longer leaves an unclosed response (`ResourceWarning`).
