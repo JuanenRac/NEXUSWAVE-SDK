@@ -31,13 +31,38 @@ const openSocket: EventSocketFactory = (url, init) => {
   return new WebSocket(url, init as unknown as string[]);
 };
 
+export type Role = "admin" | "technician" | "operator" | "observer";
+export type Component = "server" | "studio";
+
+export interface Account {
+  name: string;
+  role: Role;
+  totp: boolean;
+}
+
+/** The time allowed to the calls that move a whole package or derive a key. */
+const SLOW_MS = 120_000;
+
+interface Call {
+  method?: string;
+  token?: string | null;
+  body?: unknown;
+  /** A body sent as it is, as application/octet-stream. */
+  raw?: Uint8Array<ArrayBuffer>;
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+}
+
 export class NexuswaveClient {
-  // Private fields: the token does not show when the client is printed or turned into JSON.
+  // Private fields: the tokens do not show when the client is printed or turned into JSON.
   readonly #readToken: string | null;
+  readonly #adminToken: string | null;
+  #session: string | null = null;
 
   /**
    * `timeoutMs` bounds each request (default 5 s, as in the Python client); the address must be http or https.
-   * `readToken` is the NEXUSWAVE_READ_TOKEN of the server, if it has one: it is only kept in memory and sent as a bearer header.
+   * `readToken` is the NEXUSWAVE_READ_TOKEN of the server, if it has one, and `adminToken` its NEXUSWAVE_ADMIN_TOKEN, for the
+   * routes of an administrator without signing in: both are only kept in memory and sent as a bearer header.
    */
   constructor(
     private readonly baseUrl: string,
@@ -45,20 +70,25 @@ export class NexuswaveClient {
     private readonly fetcher: typeof fetch = fetch,
     private readonly timeoutMs: number = 5000,
     readToken: string | null = null,
+    adminToken: string | null = null,
   ) {
     if (!["http:", "https:"].includes(new URL(baseUrl).protocol)) throw new Error("the server address must be http or https");
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("the timeout must be a positive number of milliseconds");
     // The value is never put in the message: errors end up in logs.
     if (readToken && !/^[\x21-\x7e]+$/.test(readToken)) throw new Error("the read token must be printable ASCII without spaces");
+    if (adminToken && !/^[\x21-\x7e]+$/.test(adminToken)) throw new Error("the administrator token must be printable ASCII without spaces");
     this.#readToken = readToken || null;
+    this.#adminToken = adminToken || null;
   }
 
   private readHeaders(): { headers: Record<string, string> } | undefined {
-    return this.#readToken === null ? undefined : { headers: { authorization: `Bearer ${this.#readToken}` } };
+    // A session serves to read as well as the read token does.
+    const token = this.#readToken ?? this.#session;
+    return token === null ? undefined : { headers: { authorization: `Bearer ${token}` } };
   }
 
   private async request(path: string, init?: RequestInit): Promise<unknown> {
-    const response = await this.fetcher(new URL(path, this.baseUrl), { ...init, signal: AbortSignal.timeout(this.timeoutMs) });
+    const response = await this.fetcher(new URL(path, this.baseUrl), { signal: AbortSignal.timeout(this.timeoutMs), ...init });
     if (!response.ok) {
       let code = "unknown";
       try {
@@ -113,5 +143,133 @@ export class NexuswaveClient {
       headers: { "content-type": "application/json", authorization: `Bearer ${this.ingestToken}` },
       body: JSON.stringify(message),
     });
+  }
+
+  // Accounts: the server needs a data folder for them. The routes of the own account need a signed in session; those of an
+  // administrator take the session or, without one, the administrator token.
+
+  private call(path: string, call: Call): Promise<unknown> {
+    const headers: Record<string, string> = { ...call.headers };
+    if (call.token) headers.authorization = `Bearer ${call.token}`;
+    if (call.raw !== undefined) headers["content-type"] = "application/octet-stream";
+    if (call.body !== undefined) headers["content-type"] = "application/json";
+    return this.request("/api/v1" + path, {
+      method: call.method ?? "GET",
+      headers,
+      body: call.raw ?? (call.body === undefined ? undefined : JSON.stringify(call.body)),
+      // A redirection must not carry a password or a token to another address.
+      redirect: "error",
+      signal: AbortSignal.timeout(Math.max(this.timeoutMs, call.timeoutMs ?? 0)),
+    });
+  }
+
+  private own(path: string, call: Call = {}): Promise<unknown> {
+    return this.call(path, { ...call, token: this.#session });
+  }
+
+  private admin(path: string, call: Call = {}): Promise<unknown> {
+    return this.call(path, { ...call, token: this.#session ?? this.#adminToken });
+  }
+
+  /**
+   * Sign in; the session token it answers is kept in memory and used by the later calls of this client. With the second factor
+   * on, the server refuses with the code "code_required" until `code` is given.
+   */
+  async login(name: string, password: string, code?: string): Promise<Account & { token: string }> {
+    const body = { name, password, ...(code === undefined ? {} : { code }) };
+    const session = (await this.call("/login", { method: "POST", body })) as Account & { token: string };
+    this.#session = session.token;
+    return session;
+  }
+
+  async logout(): Promise<void> {
+    await this.own("/logout", { method: "POST", body: {} });
+    this.#session = null;
+  }
+
+  me(): Promise<Account> {
+    return this.own("/me") as Promise<Account>;
+  }
+
+  async changePassword(current: string, password: string): Promise<void> {
+    await this.own("/me/password", { method: "POST", body: { current, password } });
+  }
+
+  /** A new secret for an authenticator application; it counts after `confirmTwoFactor`. */
+  setupTwoFactor(password: string): Promise<{ secret: string; uri: string }> {
+    return this.own("/me/2fa", { method: "POST", body: { password } }) as Promise<{ secret: string; uri: string }>;
+  }
+
+  async confirmTwoFactor(code: string): Promise<void> {
+    await this.own("/me/2fa/confirm", { method: "POST", body: { code } });
+  }
+
+  async disableTwoFactor(password: string): Promise<void> {
+    await this.own("/me/2fa/disable", { method: "POST", body: { password } });
+  }
+
+  async users(): Promise<(Account & { created: string })[]> {
+    return ((await this.admin("/users")) as { users: (Account & { created: string })[] }).users;
+  }
+
+  /** The first account has to be an admin. */
+  async createUser(name: string, password: string, role: Role): Promise<void> {
+    await this.admin("/users", { method: "POST", body: { name, password, role } });
+  }
+
+  async changeUser(name: string, changes: { role?: Role; password?: string; resetTwoFactor?: boolean }): Promise<void> {
+    const { resetTwoFactor, ...rest } = changes;
+    const body = { ...rest, ...(resetTwoFactor === undefined ? {} : { reset_2fa: resetTwoFactor }) };
+    await this.admin(`/users/${encodeURIComponent(name)}`, { method: "PATCH", body });
+  }
+
+  async deleteUser(name: string): Promise<void> {
+    await this.admin(`/users/${encodeURIComponent(name)}`, { method: "DELETE" });
+  }
+
+  /** Who did what, newest first. */
+  auditLog(limit = 100): Promise<{ persistent: boolean; entries: Record<string, unknown>[] }> {
+    return this.admin(`/audit?limit=${limit}`) as Promise<{ persistent: boolean; entries: Record<string, unknown>[] }>;
+  }
+
+  /** The encrypted backup of the accounts and the nodes, to keep as it is. */
+  backup(passphrase: string): Promise<unknown> {
+    return this.admin("/backup", { method: "POST", body: { passphrase }, timeoutMs: SLOW_MS });
+  }
+
+  /** Put a backup in place; the server refuses without `confirm` and signs everybody out, this client included. */
+  async restore(backup: unknown, passphrase: string, confirm = false): Promise<unknown> {
+    const body = { passphrase, backup, ...(confirm ? { confirm: "restore" } : {}) };
+    const answer = await this.admin("/restore", { method: "POST", body, timeoutMs: SLOW_MS });
+    this.#session = null;
+    return answer;
+  }
+
+  // Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
+
+  updateStatus(): Promise<unknown> {
+    return this.admin("/update");
+  }
+
+  /** Download and verify the newest GitHub release of the component; installs nothing. */
+  checkUpdate(component: Component): Promise<unknown> {
+    return this.admin("/update/check", { method: "POST", body: { component }, timeoutMs: SLOW_MS });
+  }
+
+  /** Upload a package with the text of its `.sig.json` file; installs nothing. */
+  uploadUpdate(component: Component, data: Uint8Array<ArrayBuffer>, signature: string): Promise<unknown> {
+    const bytes = new TextEncoder().encode(signature);
+    const headers = { "x-nexuswave-signature": btoa(String.fromCharCode(...bytes)) };
+    return this.admin(`/update/package?component=${encodeURIComponent(component)}`, { method: "POST", raw: data, headers, timeoutMs: SLOW_MS });
+  }
+
+  /** Install a plan; `confirm` is the name of its component. */
+  applyUpdate(planId: string, confirm: string): Promise<unknown> {
+    return this.admin("/update/apply", { method: "POST", body: { plan: planId, confirm }, timeoutMs: SLOW_MS });
+  }
+
+  /** Back to the version that ran before; `confirm` is the name of the component again. */
+  rollbackUpdate(component: Component, confirm: string): Promise<unknown> {
+    return this.admin("/update/rollback", { method: "POST", body: { component, confirm }, timeoutMs: SLOW_MS });
   }
 }

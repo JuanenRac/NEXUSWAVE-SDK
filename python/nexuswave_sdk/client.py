@@ -4,12 +4,13 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 """
 from __future__ import annotations
 
+import base64
 import json
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from typing import Any
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urlencode, urljoin, urlsplit
 
 from nexuswave_sdk.chain import read_chain
 from nexuswave_sdk.events import iter_node_lists
@@ -26,33 +27,48 @@ class NexuswaveError(Exception):
 
 class NexuswaveClient:
     def __init__(
-        self, base_url: str, ingest_token: str | None = None, timeout: float = 5.0, *, read_token: str | None = None
+        self, base_url: str, ingest_token: str | None = None, timeout: float = 5.0, *, read_token: str | None = None,
+        admin_token: str | None = None,
     ) -> None:
-        """``read_token`` is the NEXUSWAVE_READ_TOKEN of the server, if it has one: it is only kept in memory."""
+        """``read_token`` is the NEXUSWAVE_READ_TOKEN of the server, if it has one, and ``admin_token`` its
+        NEXUSWAVE_ADMIN_TOKEN, for the routes of an administrator without signing in: both are only kept in memory."""
         if urlsplit(base_url).scheme not in {"http", "https"}:
             raise ValueError("the server address must be http or https")
         # The value is never put in the message: errors end up in logs.
         if read_token and not all("!" <= char <= "~" for char in read_token):
             raise ValueError("the read token must be printable ASCII without spaces")
+        if admin_token and not all("!" <= char <= "~" for char in admin_token):
+            raise ValueError("the administrator token must be printable ASCII without spaces")
         self._read_token = read_token or None
+        self._admin_token = admin_token or None
+        self._session: str | None = None
         self.base_url = base_url
         self.ingest_token = ingest_token
         self.timeout = timeout
 
     def _request(self, path: str, body: dict[str, Any] | None = None) -> Any:
-        headers = {}
-        data = None
+        if body is None:
+            # A session serves to read as well as the read token does.
+            return self._call("GET", path, self._read_token or self._session)
+        if self.ingest_token is None:
+            raise ValueError("an ingest token is needed to send messages")
+        return self._call("POST", path, self.ingest_token, body)
+
+    def _call(self, method: str, path: str, token: str | None, body: dict[str, Any] | None = None, *,
+              raw: bytes | None = None, extra: dict[str, str] | None = None, timeout: float | None = None) -> Any:
+        headers = dict(extra or {})
+        data = raw
+        if raw is not None:
+            headers["content-type"] = "application/octet-stream"
         if body is not None:
-            if self.ingest_token is None:
-                raise ValueError("an ingest token is needed to send messages")
-            headers = {"content-type": "application/json", "authorization": f"Bearer {self.ingest_token}"}
+            headers["content-type"] = "application/json"
             data = json.dumps(body).encode("utf-8")
-        request = urllib.request.Request(urljoin(self.base_url, path), data=data, headers=headers)
-        if body is None and self._read_token is not None:
+        request = urllib.request.Request(urljoin(self.base_url, path), data=data, headers=headers, method=method)
+        if token is not None:
             # Unredirected: a redirection must not carry the token to another address.
-            request.add_unredirected_header("Authorization", f"Bearer {self._read_token}")
+            request.add_unredirected_header("Authorization", f"Bearer {token}")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with urllib.request.urlopen(request, timeout=self.timeout if timeout is None else timeout) as response:
                 return json.load(response)
         except urllib.error.HTTPError as error:
             code = "unknown"
@@ -81,7 +97,110 @@ class NexuswaveClient:
 
         ``idle_timeout`` limits the wait between two messages (no limit by default); the connection itself has ``timeout``.
         """
-        return iter_node_lists(self.base_url, self._read_token, self.timeout, idle_timeout)
+        return iter_node_lists(self.base_url, self._read_token or self._session, self.timeout, idle_timeout)
 
     def send(self, message: dict[str, Any]) -> None:
         self._request("/api/v1/messages", message)
+
+    # Accounts: the server needs a data folder for them. The routes of the own account need a signed in session;
+    # those of an administrator take the session or, without one, the administrator token.
+
+    def _own(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
+        return self._call(method, "/api/v1" + path, self._session, body)
+
+    def _admin(self, method: str, path: str, body: dict[str, Any] | None = None, **options: Any) -> Any:
+        return self._call(method, "/api/v1" + path, self._session or self._admin_token, body, **options)
+
+    def _slow(self) -> float:
+        """The time allowed to the calls that move a whole package or derive a key."""
+        return max(self.timeout, 120.0)
+
+    def login(self, name: str, password: str, code: str | None = None) -> dict[str, Any]:
+        """Sign in; the session token it answers is kept in memory and used by the later calls of this client.
+
+        With the second factor on, the server refuses with the code ``code_required`` until ``code`` is given.
+        """
+        body = {"name": name, "password": password}
+        if code is not None:
+            body["code"] = code
+        session = self._call("POST", "/api/v1/login", None, body)
+        self._session = session["token"]
+        return session
+
+    def logout(self) -> None:
+        self._own("POST", "/logout", {})
+        self._session = None
+
+    def me(self) -> dict[str, Any]:
+        """``name``, ``role`` and ``totp`` (whether the second factor is on) of the signed in account."""
+        return self._own("GET", "/me")
+
+    def change_password(self, current: str, password: str) -> None:
+        self._own("POST", "/me/password", {"current": current, "password": password})
+
+    def setup_two_factor(self, password: str) -> dict[str, str]:
+        """A new secret (``secret``, ``uri``) for an authenticator application; it counts after ``confirm_two_factor``."""
+        return self._own("POST", "/me/2fa", {"password": password})
+
+    def confirm_two_factor(self, code: str) -> None:
+        self._own("POST", "/me/2fa/confirm", {"code": code})
+
+    def disable_two_factor(self, password: str) -> None:
+        self._own("POST", "/me/2fa/disable", {"password": password})
+
+    def users(self) -> list[dict[str, Any]]:
+        return self._admin("GET", "/users")["users"]
+
+    def create_user(self, name: str, password: str, role: str) -> None:
+        """``role`` is admin, technician, operator or observer; the first account has to be an admin."""
+        self._admin("POST", "/users", {"name": name, "password": password, "role": role})
+
+    def change_user(self, name: str, *, role: str | None = None, password: str | None = None,
+                    reset_2fa: bool | None = None) -> None:
+        changes = {"role": role, "password": password, "reset_2fa": reset_2fa}
+        body = {key: value for key, value in changes.items() if value is not None}
+        self._admin("PATCH", f"/users/{quote(name, safe='')}", body)
+
+    def delete_user(self, name: str) -> None:
+        self._admin("DELETE", f"/users/{quote(name, safe='')}")
+
+    def audit(self, limit: int = 100) -> dict[str, Any]:
+        """Who did what, newest first (``entries``), and whether it survives a restart (``persistent``)."""
+        return self._admin("GET", "/audit?" + urlencode({"limit": limit}))
+
+    def backup(self, passphrase: str) -> dict[str, Any]:
+        """The encrypted backup of the accounts and the nodes, to keep as it is."""
+        return self._admin("POST", "/backup", {"passphrase": passphrase}, timeout=self._slow())
+
+    def restore(self, backup: dict[str, Any], passphrase: str, confirm: bool = False) -> dict[str, Any]:
+        """Put a backup in place; the server refuses without ``confirm`` and signs everybody out, this client included."""
+        body: dict[str, Any] = {"passphrase": passphrase, "backup": backup}
+        if confirm:
+            body["confirm"] = "restore"
+        answer = self._admin("POST", "/restore", body, timeout=self._slow())
+        self._session = None
+        return answer
+
+    # Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
+
+    def update_status(self) -> dict[str, Any]:
+        return self._admin("GET", "/update")
+
+    def check_update(self, component: str) -> dict[str, Any]:
+        """Download and verify the newest GitHub release of ``server`` or ``studio``; installs nothing."""
+        return self._admin("POST", "/update/check", {"component": component}, timeout=self._slow())
+
+    def upload_update(self, component: str, package: bytes, signature: str) -> dict[str, Any]:
+        """Upload a package with the text of its ``.sig.json`` file; installs nothing."""
+        headers = {"x-nexuswave-signature": base64.b64encode(signature.encode("utf-8")).decode("ascii")}
+        return self._admin("POST", "/update/package?" + urlencode({"component": component}), raw=package,
+                           extra=headers, timeout=self._slow())
+
+    def apply_update(self, plan_id: str, confirm: str) -> dict[str, Any]:
+        """Install a plan; ``confirm`` is the name of its component."""
+        return self._admin("POST", "/update/apply", {"plan": plan_id, "confirm": confirm}, timeout=self._slow())
+
+    def rollback_update(self, component: str, confirm: str) -> dict[str, Any]:
+        """Back to the version that ran before; ``confirm`` is the name of the component again."""
+        return self._admin("POST", "/update/rollback", {"component": component, "confirm": confirm},
+                           timeout=self._slow())
