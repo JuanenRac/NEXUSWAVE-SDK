@@ -22,7 +22,7 @@ def make_envelope(msg_type: str, source: str, payload: dict[str, Any], msg_id: s
     """Returns a message the server accepts; raises ValueError for anything it would refuse."""
     if msg_type not in CHANNELS:
         raise ValueError(f"unknown channel: {msg_type}")
-    if not _NODE_ID.match(source):
+    if not isinstance(source, str) or not _NODE_ID.fullmatch(source):
         raise ValueError("the source must be a node id: lower case letters, digits and hyphens")
     if not isinstance(payload, dict):
         raise ValueError("the payload must be an object")

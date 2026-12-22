@@ -82,9 +82,8 @@ class EnvelopeLimitsTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=repr(bad)):
                 self.build(bad)
 
-    @unittest.expectedFailure
     def test_node_id_with_a_trailing_newline_is_refused(self):
-        # The server pattern does not match "a\n" but the check of this client does (it uses $ and not \Z).
+        # The server pattern does not match "a\n", so the client must refuse it too.
         with self.assertRaises(ValueError):
             self.build("a\n")
 
