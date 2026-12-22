@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Both clients can send the read token of a server set up with `NEXUSWAVE_READ_TOKEN`: the TypeScript client takes it as a fifth constructor argument and the Python client as `read_token`. It is kept in memory, sent only as a bearer header on the read routes (never in the address, never to a redirection) and refused if it cannot travel in a header, without repeating it in the error.
+- Both clients can listen to the event socket (`events()`), with the read token when there is one. In TypeScript the token needs Node.js, because a browser cannot add a header to a WebSocket. Tried only against stand-in servers.
 - The repository structure figure was drawn again and now shows the `examples/` folder.
 
 ## [0.0.2] - First release
