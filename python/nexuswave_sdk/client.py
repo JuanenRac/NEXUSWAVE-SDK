@@ -142,8 +142,9 @@ class NexuswaveClient:
         """A new secret (``secret``, ``uri``) for an authenticator application; it counts after ``confirm_two_factor``."""
         return self._own("POST", "/me/2fa", {"password": password})
 
-    def confirm_two_factor(self, code: str) -> None:
-        self._own("POST", "/me/2fa/confirm", {"code": code})
+    def confirm_two_factor(self, code: str) -> dict[str, Any]:
+        """Switch the codes on. Keep what the server answers: what it shows here (``recovery_codes``) is not shown again."""
+        return self._own("POST", "/me/2fa/confirm", {"code": code})
 
     def disable_two_factor(self, password: str) -> None:
         self._own("POST", "/me/2fa/disable", {"password": password})

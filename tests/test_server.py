@@ -95,7 +95,8 @@ class ServerTest(unittest.TestCase):
         ana = NexuswaveClient(self.url)
         self.refused("unauthorized", lambda: ana.login("ana", password + "x"))
         self.assertEqual(ana.login("ana", password)["role"], "observer")
-        self.assertEqual(ana.me(), {"name": "ana", "role": "observer", "totp": False})
+        me = ana.me()
+        self.assertEqual({key: me[key] for key in ("name", "role", "totp")}, {"name": "ana", "role": "observer", "totp": False})
         for call in (ana.users, ana.audit, ana.update_status, lambda: ana.backup(password)):
             self.refused("forbidden", call)
         changed = password + "-new"

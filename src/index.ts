@@ -200,8 +200,9 @@ export class NexuswaveClient {
     return this.own("/me/2fa", { method: "POST", body: { password } }) as Promise<{ secret: string; uri: string }>;
   }
 
-  async confirmTwoFactor(code: string): Promise<void> {
-    await this.own("/me/2fa/confirm", { method: "POST", body: { code } });
+  /** Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again. */
+  confirmTwoFactor(code: string): Promise<{ recovery_codes?: string[] }> {
+    return this.own("/me/2fa/confirm", { method: "POST", body: { code } }) as Promise<{ recovery_codes?: string[] }>;
   }
 
   async disableTwoFactor(password: string): Promise<void> {
