@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Bibliotheken, mit denen andere Programme über die dokumentierte Schnittstelle mit NEXUSWAVE-SERVER sprechen, in TypeScript und Python. Sie rufen nur die API auf und enthalten keine Server- oder Knotenlogik. Beide Clients lesen GET /api/v1/chain streng, lösen typisierte Fehler mit dem Servercode aus und erzeugen gültige Nachrichtenumschläge; nur gegen einen Ersatzserver in der Simulation erprobt.
+Bibliotheken, mit denen andere Programme über die dokumentierte Schnittstelle mit NEXUSWAVE-SERVER sprechen, in TypeScript und Python. Sie rufen nur die API auf und enthalten keine Server- oder Knotenlogik. Beide Clients lesen GET /api/v1/chain streng, lösen typisierte Fehler mit dem Servercode aus und erzeugen gültige Nachrichtenumschläge; nur gegen einen Ersatzserver in der Simulation erprobt. Beide können das Lese-Token an einen Server senden, der eines verlangt, und seinen Ereignis-Socket mitlesen (in TypeScript braucht das Token auf diesem Socket Node.js).
 
 ## Bildschirmfotos
 
