@@ -7,4 +7,4 @@ from nexuswave_sdk.client import NexuswaveClient, NexuswaveError
 from nexuswave_sdk.envelope import CHANNELS, SCHEMA_VERSION, make_envelope
 
 __all__ = ["CHANNELS", "NexuswaveClient", "NexuswaveError", "SCHEMA_VERSION", "make_envelope", "read_chain", "valid_chain_node"]
-__version__ = "0.0.1"
+__version__ = "0.0.2"
