@@ -47,7 +47,7 @@ test("sending needs a token and sends the bearer header and the message as it is
     return new Response('{"accepted":"m1"}', { status: 202 });
   };
   const message = makeEnvelope("state.heartbeat", "a", {}, { msgId: "m1", timestampMs: 5 });
-  await new NexuswaveClient(base, "secret-token", fetcher).send(message);
+  await new NexuswaveClient(base, "secret-token", fetcher).send({ ...message });
   assert.deepEqual(seen, { url: `${base}/api/v1/messages`, method: "POST", authorization: "Bearer secret-token", body: JSON.stringify(message) });
 });
 
