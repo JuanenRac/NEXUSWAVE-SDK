@@ -108,9 +108,9 @@ class EnvelopeLimitsTest(unittest.TestCase):
         self.assertEqual(sorted(self.build()), sorted(["schema_version", "msg_type", "msg_id", "timestamp_ms", "source", "payload"]))
 
     def test_address_scheme_is_checked(self):
-        for good in ("http://127.0.0.1:18090", "https://example.org"):
+        for good in ("http://127.0.0.1:18190", "https://example.org"):
             self.assertEqual(NexuswaveClient(good).base_url, good)
-        for bad in ("ftp://127.0.0.1", "file:///etc/hosts", "127.0.0.1:18090", ""):
+        for bad in ("ftp://127.0.0.1", "file:///etc/hosts", "127.0.0.1:18190", ""):
             with self.assertRaises(ValueError, msg=bad):
                 NexuswaveClient(bad)
 
