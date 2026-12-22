@@ -7,7 +7,7 @@ import { NexuswaveClient } from "../src/index";
 
 test("an address that is not http or https is refused", () => {
   for (const address of ["ftp://127.0.0.1", "file:///etc/passwd", "ws://127.0.0.1:18090", "javascript:alert(1)", "127.0.0.1:18090", "", "not an address"]) {
-    assert.throws(() => new NexuswaveClient(address), undefined, JSON.stringify(address));
+    assert.throws(() => new NexuswaveClient(address), /./, JSON.stringify(address));
   }
   assert.doesNotThrow(() => new NexuswaveClient("http://127.0.0.1:18090"));
   assert.doesNotThrow(() => new NexuswaveClient("https://studio.example"));
