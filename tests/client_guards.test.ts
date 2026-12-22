@@ -6,16 +6,16 @@ import { test } from "node:test";
 import { NexuswaveClient } from "../src/index";
 
 test("an address that is not http or https is refused", () => {
-  for (const address of ["ftp://127.0.0.1", "file:///etc/passwd", "ws://127.0.0.1:18090", "javascript:alert(1)", "127.0.0.1:18090", "", "not an address"]) {
+  for (const address of ["ftp://127.0.0.1", "file:///etc/passwd", "ws://127.0.0.1:18190", "javascript:alert(1)", "127.0.0.1:18190", "", "not an address"]) {
     assert.throws(() => new NexuswaveClient(address), /./, JSON.stringify(address));
   }
-  assert.doesNotThrow(() => new NexuswaveClient("http://127.0.0.1:18090"));
+  assert.doesNotThrow(() => new NexuswaveClient("http://127.0.0.1:18190"));
   assert.doesNotThrow(() => new NexuswaveClient("https://studio.example"));
 });
 
 test("a timeout that is not a positive number is refused", () => {
   for (const value of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-    assert.throws(() => new NexuswaveClient("http://127.0.0.1:18090", null, fetch, value), /timeout/, String(value));
+    assert.throws(() => new NexuswaveClient("http://127.0.0.1:18190", null, fetch, value), /timeout/, String(value));
   }
 });
 
@@ -29,7 +29,7 @@ test("a server that never answers ends in an error after the timeout", async () 
         reject(init.signal?.reason);
       });
     });
-  const client = new NexuswaveClient("http://127.0.0.1:18090", null, silent, 30);
+  const client = new NexuswaveClient("http://127.0.0.1:18190", null, silent, 30);
   const started = Date.now();
   await assert.rejects(client.info());
   assert.ok(Date.now() - started < 2000);
@@ -41,6 +41,6 @@ test("every request carries a signal so that it can be ended", async () => {
     seen = init?.signal;
     return new Response(JSON.stringify({ name: "x", version: "1" }), { status: 200 });
   };
-  await new NexuswaveClient("http://127.0.0.1:18090", "token", spy).info();
+  await new NexuswaveClient("http://127.0.0.1:18190", "token", spy).info();
   assert.ok(seen instanceof AbortSignal);
 });

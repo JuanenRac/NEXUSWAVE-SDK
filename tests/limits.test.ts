@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CHANNELS, NexuswaveClient, NexuswaveError, SCHEMA_VERSION, makeEnvelope } from "../src/index";
 
-const base = "http://127.0.0.1:18090";
+const base = "http://127.0.0.1:18190";
 const reply = (status: number, body: string): typeof fetch => async () => new Response(body, { status });
 
 test("each error keeps its status and its code, and a code that is not text becomes unknown", async () => {
