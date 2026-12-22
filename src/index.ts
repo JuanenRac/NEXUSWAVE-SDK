@@ -22,10 +22,19 @@ export interface NodeState {
 }
 
 export class NexuswaveClient {
-  constructor(private readonly baseUrl: string, private readonly ingestToken: string | null = null, private readonly fetcher: typeof fetch = fetch) {}
+  /** `timeoutMs` bounds each request (default 5 s, as in the Python client); the address must be http or https. */
+  constructor(
+    private readonly baseUrl: string,
+    private readonly ingestToken: string | null = null,
+    private readonly fetcher: typeof fetch = fetch,
+    private readonly timeoutMs: number = 5000,
+  ) {
+    if (!["http:", "https:"].includes(new URL(baseUrl).protocol)) throw new Error("the server address must be http or https");
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("the timeout must be a positive number of milliseconds");
+  }
 
   private async request(path: string, init?: RequestInit): Promise<unknown> {
-    const response = await this.fetcher(new URL(path, this.baseUrl), init);
+    const response = await this.fetcher(new URL(path, this.baseUrl), { ...init, signal: AbortSignal.timeout(this.timeoutMs) });
     if (!response.ok) {
       let code = "unknown";
       try {
