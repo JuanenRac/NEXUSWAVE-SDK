@@ -10,6 +10,8 @@ import urllib.request
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
+from nexuswave_sdk.chain import read_chain
+
 
 class NexuswaveError(Exception):
     """The server answered with an error: the HTTP status and the error code it gave."""
@@ -55,6 +57,10 @@ class NexuswaveClient:
 
     def nodes(self) -> list[dict[str, Any]]:
         return self._request("/api/v1/nodes")["nodes"]
+
+    def chain(self) -> dict[str, Any]:
+        """Status of the audio chain; the nodes that do not follow the contract are left out."""
+        return read_chain(self._request("/api/v1/chain"))
 
     def send(self, message: dict[str, Any]) -> None:
         self._request("/api/v1/messages", message)
