@@ -186,6 +186,24 @@ class NexuswaveClient:
         self._session = None
         return answer
 
+    # The server itself. Looking takes an administrator or a technician; restarting only an administrator.
+
+    def server_info(self) -> dict[str, Any]:
+        """``system`` (version, uptime, machine figures) and ``health``."""
+        return self._admin("GET", "/system")
+
+    def server_logs(self, limit: int = 200) -> dict[str, Any]:
+        """The last ``lines`` of the server, oldest first."""
+        return self._admin("GET", "/system/logs?" + urlencode({"limit": limit}))
+
+    def diagnostics(self) -> dict[str, Any]:
+        """A file without secrets, account names or network addresses to hand to whoever helps."""
+        return self._admin("GET", "/system/diagnostics")
+
+    def restart_server(self, confirm: bool = False) -> dict[str, Any]:
+        """End the server so that the service manager starts it again. Refused without ``confirm`` or if it is not allowed."""
+        return self._admin("POST", "/system/restart", {"confirm": "restart"} if confirm else {})
+
     # Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
 
     def update_status(self) -> dict[str, Any]:
