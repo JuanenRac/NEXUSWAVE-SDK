@@ -50,6 +50,8 @@ class NexuswaveClient:
                     code = found
             except (ValueError, AttributeError):
                 pass
+            finally:
+                error.close()
             raise NexuswaveError(error.code, code) from None
 
     def info(self) -> dict[str, str]:

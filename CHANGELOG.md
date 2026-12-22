@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Python client: `make_envelope` now refuses a source id with a trailing newline (such as `"a\n"`), as the server does: the id pattern is matched in full (`fullmatch`) instead of with `$`, which accepted it. The test that marked this as a known failure is now a normal test.
+- Python client: the HTTP error response is closed after its body is read, so a server error no longer leaves an unclosed response (`ResourceWarning`).
+
 - READMEs regenerated from the shared source: the description now also mentions the audio chain status.
 - The project manifest states its level of evidence (`evidence`: `none`, nothing has been shown to work on a bench or in use) and whether the repository depends on hardware (`hardware_bound`: `false`).
 
