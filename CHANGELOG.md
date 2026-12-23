@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.3] - Clients for accounts, alarms, chains and the server panel
+
 - README in eight languages brought up to date with what is on `main`, generated from NEXUSWAVE-DOCS.
 
 - Screenshot of the chain example taken again from a run against the current server (simulated values).
