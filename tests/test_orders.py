@@ -67,6 +67,15 @@ class OrdersTest(unittest.TestCase):
         ])
         self.assertEqual(Handler.seen[1][3], {"node_id": "tx-1", "code": "hot"})
 
+    def test_the_rds_settings_go_as_they_are_to_the_route_of_the_node(self) -> None:
+        self.client.send_rds("rds-1", "nexuswave-rds=1\npi=C201\n")
+        self.client.send_rds("rds-1", "x", timeout_ms=5000)
+        path = "/api/v1/nodes/rds-1/rds"
+        self.assertEqual(Handler.seen, [
+            ("POST", path, "Bearer admin", {"settings": "nexuswave-rds=1\npi=C201\n"}),
+            ("POST", path, "Bearer admin", {"settings": "x", "timeout_ms": 5000}),
+        ])
+
     def test_the_wait_of_a_refusal_is_kept(self) -> None:
         with self.assertRaises(NexuswaveError) as raised:
             self.client.info()

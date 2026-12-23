@@ -235,6 +235,17 @@ class NexuswaveClient:
             body["timeout_ms"] = timeout_ms
         return self._admin("POST", f"/nodes/{quote(node_id, safe='')}/commands", body)
 
+    def send_rds(self, node_id: str, settings: str, *, timeout_ms: int | None = None) -> dict[str, Any]:
+        """Send the RDS settings of a station to an RDS node; administrator, technician or operator.
+
+        ``settings`` is the text of the RDS editor (``nexuswave-rds=1`` and ``key=value`` lines). The node checks it:
+        follow the order with ``commands``.
+        """
+        body: dict[str, Any] = {"settings": settings}
+        if timeout_ms is not None:
+            body["timeout_ms"] = timeout_ms
+        return self._admin("POST", f"/nodes/{quote(node_id, safe='')}/rds", body)
+
     def commands(self) -> list[dict[str, Any]]:
         """The orders sent, newest first, with how each one ended."""
         return self._admin("GET", "/commands")["commands"]

@@ -274,6 +274,7 @@ class ContractTest(unittest.TestCase):
             sdk.automation, sdk.automation_schedule, lambda: sdk.save_automation_schedule({}), sdk.automation_history,
             lambda: sdk.override_automation("s", "p"), sdk.release_automation,
         ] if ("GET", "/api/v1/automation") in routes else []
+        rds = [lambda: sdk.send_rds("n", "s")] if ("POST", "/api/v1/nodes/{node_id}/rds") in routes else []
         with mock.patch.object(urllib.request, "urlopen", record):
             for call in (
                 sdk.info, sdk.nodes, sdk.chain, lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
@@ -284,7 +285,7 @@ class ContractTest(unittest.TestCase):
                 lambda: sdk.restore({}, "p"), sdk.update_status, lambda: sdk.check_update("server"),
                 lambda: sdk.upload_update("server", b"", "s"), lambda: sdk.apply_update("p", "server"),
                 lambda: sdk.rollback_update("server", "server"), lambda: sdk.renew_recovery_codes("p"), sdk.alarms,
-                lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, *chains, *automation, sdk.logout,
+                lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, *rds, *chains, *automation, sdk.logout,
             ):
                 try:
                     call()

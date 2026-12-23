@@ -61,3 +61,13 @@ test("the wait of a refusal is kept", async () => {
   const { client } = standIn(limited);
   await assert.rejects(client.nodes(), (error: unknown) => error instanceof NexuswaveError && error.code === "rate_limited" && error.retryAfterS === 7);
 });
+
+test("the RDS settings go as they are to the route of the node, as an account", async () => {
+  const { sent, client } = standIn();
+  await client.sendRds("rds-1", "nexuswave-rds=1\npi=C201\n");
+  await client.sendRds("rds-1", "x", { timeoutMs: 5000 });
+  assert.deepEqual(sent.map((call) => [call.method, call.path, call.authorization, call.body]), [
+    ["POST", "/api/v1/nodes/rds-1/rds", "Bearer admin", { settings: "nexuswave-rds=1\npi=C201\n" }],
+    ["POST", "/api/v1/nodes/rds-1/rds", "Bearer admin", { settings: "x", timeout_ms: 5000 }],
+  ]);
+});
