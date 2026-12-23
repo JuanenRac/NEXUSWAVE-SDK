@@ -4,6 +4,7 @@
 
 - Screenshot of the chain example taken again from a run against the current server (simulated values).
 
+- Python and TypeScript clients cover the main and backup chains: state, events, manual override, release and unlock. These calls only select a leg and never switch RF on. They need a NEXUSWAVE-SERVER that has these routes.
 - Python and TypeScript clients cover the alarms of the nodes, the orders to them (an order that switches RF on is only confirmed when the caller says so) and new recovery codes of the second factor.
 - A refusal carries the seconds of `Retry-After` when the server sends them (`retryAfterS`, `retry_after_s`).
 - Documentation of the client interface, installation, security and tests (`docs/`), with a test that every public call of both clients is documented.
