@@ -88,6 +88,12 @@ test("accounts, the second factor, the audit log, backup and updates against the
   await admin.restore(backup, "a passphrase made for this run", true);
   assert.deepEqual((await admin.users()).map((user) => user.name), ["ana", "root"]);
 
+  // The server panel; restarting is off unless the server is set for it.
+  assert.ok("health" in (await admin.serverInfo()));
+  assert.ok((await admin.serverLogs(1)).lines.length <= 1);
+  assert.ok("settings" in (await admin.diagnostics()));
+  await assert.rejects(admin.restartServer(true), refused("restart_off"));
+
   // Updating is off unless it is switched on.
   assert.deepEqual(await admin.updateStatus(), { enabled: false });
   await assert.rejects(admin.checkUpdate("server"), refused("update_off"));

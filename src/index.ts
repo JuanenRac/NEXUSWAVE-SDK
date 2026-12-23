@@ -246,6 +246,28 @@ export class NexuswaveClient {
     return answer;
   }
 
+  // The server itself. Looking takes an administrator or a technician; restarting only an administrator.
+
+  /** Version, uptime and machine figures (`system`), and `health`. */
+  serverInfo(): Promise<{ system: Record<string, unknown>; health: Record<string, unknown> }> {
+    return this.admin("/system") as Promise<{ system: Record<string, unknown>; health: Record<string, unknown> }>;
+  }
+
+  /** The last lines of the server, oldest first. */
+  serverLogs(limit = 200): Promise<{ lines: Record<string, unknown>[] }> {
+    return this.admin(`/system/logs?limit=${limit}`) as Promise<{ lines: Record<string, unknown>[] }>;
+  }
+
+  /** A file without secrets, account names or network addresses to hand to whoever helps. */
+  diagnostics(): Promise<Record<string, unknown>> {
+    return this.admin("/system/diagnostics") as Promise<Record<string, unknown>>;
+  }
+
+  /** End the server so that the service manager starts it again. Refused without `confirm` or if it is not allowed. */
+  restartServer(confirm = false): Promise<unknown> {
+    return this.admin("/system/restart", { method: "POST", body: confirm ? { confirm: "restart" } : {} });
+  }
+
   // Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
 
   updateStatus(): Promise<unknown> {
