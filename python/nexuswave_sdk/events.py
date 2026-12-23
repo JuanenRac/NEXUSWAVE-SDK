@@ -51,7 +51,7 @@ def _control(opcode: int, payload: bytes) -> bytes:
 def _nodes(message: bytes) -> list[dict[str, Any]] | None:
     try:
         found = json.loads(message.decode("utf-8")).get("nodes")
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, RecursionError):  # too deeply nested to be a node list
         return None
     return found if isinstance(found, list) else None
 

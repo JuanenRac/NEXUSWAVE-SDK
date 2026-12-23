@@ -6,6 +6,8 @@
 
 - Screenshot of the chain example taken again from a run against the current server (simulated values).
 
+- Fixed (Python client): a refusal whose body was cut short now raises `NexuswaveError` with its status, and a message of the event socket nested too deeply is skipped instead of ending the listening with an error.
+- Tests of what every call of the Python client sends and of the cuts and wrong frames of the event socket.
 - Python and TypeScript clients cover the main and backup chains: state, events, manual override, release and unlock. These calls only select a leg and never switch RF on. They need a NEXUSWAVE-SERVER that has these routes.
 - Python and TypeScript clients cover the alarms of the nodes, the orders to them (an order that switches RF on is only confirmed when the caller says so) and new recovery codes of the second factor.
 - A refusal carries the seconds of `Retry-After` when the server sends them (`retryAfterS`, `retry_after_s`).
