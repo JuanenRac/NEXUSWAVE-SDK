@@ -88,6 +88,14 @@ test("accounts, the second factor, the audit log, backup and updates against the
   await admin.restore(backup, "a passphrase made for this run", true);
   assert.deepEqual((await admin.users()).map((user) => user.name), ["ana", "root"]);
 
+  // Alarms and orders: there is no broker here, and RF is not switched on without saying so.
+  assert.deepEqual(await admin.alarms(), { active: [], history: [] });
+  await assert.rejects(admin.acknowledgeAlarm("mpx-1", "none_such"), refused("not_found"));
+  await assert.rejects(admin.sendCommand("mpx-1", "transmitter.start"), refused("not_confirmed"));
+  await assert.rejects(admin.sendCommand("mpx-1", "identify"), refused("no_broker"));
+  assert.deepEqual(await admin.commands(), []);
+  await assert.rejects(ana.renewRecoveryCodes(password), refused("unauthorized"));
+
   // The server panel; restarting is off unless the server is set for it.
   assert.ok("health" in (await admin.serverInfo()));
   assert.ok((await admin.serverLogs(1)).lines.length <= 1);

@@ -12,11 +12,14 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `login`, `logout`, `me` | `login`, `logout`, `me` | session and own account |
 | `changePassword` | `change_password` | own password |
 | `setupTwoFactor`, `confirmTwoFactor`, `disableTwoFactor` | `setup_two_factor`, `confirm_two_factor`, `disable_two_factor` | second factor |
+| `renewRecoveryCodes` | `renew_recovery_codes` | new recovery codes |
 | `users`, `createUser`, `changeUser`, `deleteUser` | `users`, `create_user`, `change_user`, `delete_user` | accounts |
 | `auditLog` | `audit` | who did what |
 | `backup`, `restore` | `backup`, `restore` | encrypted backup; restoring needs confirmation |
+| `alarms`, `acknowledgeAlarm` | `alarms`, `acknowledge_alarm` | alarms of the nodes and saying that one was seen |
+| `sendCommand`, `commands` | `send_command`, `commands` | orders to nodes and how they ended; the one that switches RF on needs `confirm` |
 | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | `server_info`, `server_logs`, `diagnostics`, `restart_server` | the server itself |
 | `updateStatus`, `checkUpdate`, `uploadUpdate` | `update_status`, `check_update`, `upload_update` | look at and stage an update |
 | `applyUpdate`, `rollbackUpdate` | `apply_update`, `rollback_update` | install or go back, with confirmation |
 
-A refusal of the server raises `NexuswaveError` with the HTTP `status` and the error `code`. `makeEnvelope` and `make_envelope` build a message of the contract; `readChain` and `read_chain` check a chain status.
+A refusal of the server raises `NexuswaveError` with the HTTP `status` and the error `code`, and with `retryAfterS` / `retry_after_s` when the server says how long to wait (`429`: `too_many_attempts`, `rate_limited`). The clients do not try again by themselves.\n\nThe interface is `/api/v1`; how it changes is in the versioning policy of NEXUSWAVE-API. Which roles may call each route is in its contract. `makeEnvelope` and `make_envelope` build a message of the contract; `readChain` and `read_chain` check a chain status.
