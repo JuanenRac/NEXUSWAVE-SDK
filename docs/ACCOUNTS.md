@@ -4,7 +4,7 @@
 |---|---|---|
 | `login`, `logout`, `me` | `login`, `logout`, `me` | anyone with an account |
 | `change_password` | `changePassword` | the signed in account |
-| `setup_two_factor`, `confirm_two_factor`, `disable_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `disableTwoFactor` | the signed in account |
+| `setup_two_factor`, `confirm_two_factor`, `renew_recovery_codes`, `disable_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `renewRecoveryCodes`, `disableTwoFactor` | the signed in account |
 | `users`, `create_user`, `change_user`, `delete_user` | `users`, `createUser`, `changeUser`, `deleteUser` | administrator |
 | `audit`, `update_status`, `check_update` | `auditLog`, `updateStatus`, `checkUpdate` | administrator or technician |
 | `server_info`, `server_logs`, `diagnostics` | `serverInfo`, `serverLogs`, `diagnostics` | administrator or technician |

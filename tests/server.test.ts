@@ -72,11 +72,14 @@ test("accounts, the second factor, the audit log, backup and updates against the
   await assert.rejects(ana.users(), refused("forbidden"));
 
   const { secret } = await ana.setupTwoFactor(password);
-  await ana.confirmTwoFactor(oneTimeCode(secret));
+  const first = (await ana.confirmTwoFactor(oneTimeCode(secret))).recovery_codes ?? [];
   await ana.logout();
   await assert.rejects(ana.login("ana", password), refused("code_required"));
   await ana.login("ana", password, oneTimeCode(secret, 1));
   assert.equal((await ana.me()).totp, true);
+  const renewed = (await ana.renewRecoveryCodes(password)).recovery_codes;
+  assert.ok(renewed.length > 0);
+  assert.ok(renewed.every((code) => !first.includes(code)));
   await ana.disableTwoFactor(password);
   await ana.changePassword(password, `${password}-new`);
   await admin.changeUser("ana", { role: "technician", resetTwoFactor: true });

@@ -205,6 +205,11 @@ export class NexuswaveClient {
     return this.own("/me/2fa/confirm", { method: "POST", body: { code } }) as Promise<{ recovery_codes?: string[] }>;
   }
 
+  /** New recovery codes; the old ones stop working. They are shown only in this answer, so keep them. */
+  renewRecoveryCodes(password: string): Promise<{ recovery_codes: string[] }> {
+    return this.own("/me/2fa/recovery", { method: "POST", body: { password } }) as Promise<{ recovery_codes: string[] }>;
+  }
+
   async disableTwoFactor(password: string): Promise<void> {
     await this.own("/me/2fa/disable", { method: "POST", body: { password } });
   }
