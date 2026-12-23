@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Python and TypeScript clients cover the audio automation: what is selected now, the schedule and its replacement, the history, the manual override and its release. These calls only select a source and a profile and never switch RF on. They need a NEXUSWAVE-SERVER that has these routes.
 - README in eight languages brought up to date with what is on `main`, generated from NEXUSWAVE-DOCS.
 
 - Screenshot of the chain example taken again from a run against the current server (simulated values).

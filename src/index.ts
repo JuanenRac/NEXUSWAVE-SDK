@@ -109,6 +109,70 @@ export interface RedundancyEvent {
   by?: string;
 }
 
+/** A source and a profile, by their ids in the schedule. */
+export interface AutomationChoice {
+  source: string;
+  profile: string;
+}
+
+export type AutomationReason = "default" | "schedule" | "silence" | "manual";
+
+export interface AutomationOverride extends AutomationChoice {
+  by: string;
+  since_ms: number;
+  until_ms?: number;
+}
+
+/** With automation off, `available` is false and only `simulated` comes with it. */
+export interface AutomationState extends Partial<AutomationChoice> {
+  available: boolean;
+  simulated: boolean;
+  time_ms?: number;
+  local_time?: string;
+  time_zone?: string;
+  reason?: AutomationReason;
+  entry_id?: string;
+  mode?: "automatic" | "manual";
+  silence_fallback?: boolean;
+  override?: AutomationOverride;
+}
+
+export interface AutomationItem {
+  id: string;
+  name: string;
+}
+
+/** A weekly entry has `days`, a dated one has `date`. An `end` earlier than `start` is on the next day. */
+export interface AutomationEntry extends AutomationChoice {
+  id: string;
+  name: string;
+  days?: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[];
+  date?: string;
+  start: string;
+  end: string;
+}
+
+export interface AutomationSchedule {
+  revision: number;
+  time_zone: string;
+  sources: AutomationItem[];
+  profiles: AutomationItem[];
+  default: AutomationChoice;
+  entries: AutomationEntry[];
+  silence: { enabled: boolean; threshold_dbfs: number; after_ms: number; recover_after_ms: number; fallback_source: string };
+}
+
+export interface AutomationEvent extends AutomationChoice {
+  sequence: number;
+  time_ms: number;
+  kind:
+    | "change" | "override_set" | "override_released" | "override_expired" | "silence_fallback" | "silence_recovered"
+    | "schedule_saved";
+  reason: AutomationReason;
+  entry_id?: string;
+  by?: string;
+}
+
 /** The time allowed to the calls that move a whole package or derive a key. */
 const SLOW_MS = 120_000;
 
@@ -405,6 +469,43 @@ export class NexuswaveClient {
   /** Clear the flapping and split brain locks; a conflict that is still there locks the chain again. */
   unlockRedundancy(chainId: string): Promise<RedundancyStatus> {
     return this.admin(`/redundancy/${encodeURIComponent(chainId)}/unlock`, { method: "POST" }) as Promise<RedundancyStatus>;
+  }
+
+  // Audio automation. It only selects a source and a profile: no order goes to a node and RF is never switched on.
+
+  /** What is selected now and why. Read like the node list. */
+  async automation(): Promise<AutomationState> {
+    return (await this.request("/api/v1/automation", this.readHeaders())) as AutomationState;
+  }
+
+  /** Sources, profiles, default, calendar entries and silence fallback, with their `revision`. */
+  async automationSchedule(): Promise<AutomationSchedule> {
+    return (await this.request("/api/v1/automation/schedule", this.readHeaders())) as AutomationSchedule;
+  }
+
+  /**
+   * Replace the whole schedule and get it back with its new `revision`; administrator or technician. It carries the
+   * `revision` that was read: the server refuses with "conflict" if it changed since.
+   */
+  saveAutomationSchedule(schedule: AutomationSchedule): Promise<AutomationSchedule> {
+    return this.admin("/automation/schedule", { method: "PUT", body: schedule }) as Promise<AutomationSchedule>;
+  }
+
+  /** The events with a `sequence` above `after`, oldest first. */
+  async automationHistory(after = 0): Promise<AutomationEvent[]> {
+    const path = `/api/v1/automation/history${after > 0 ? `?after=${after}` : ""}`;
+    return ((await this.request(path, this.readHeaders())) as { events: AutomationEvent[] }).events;
+  }
+
+  /** Select by hand until released, or for `minutes`; administrator, technician or operator. */
+  overrideAutomation(source: string, profile: string, minutes?: number): Promise<AutomationState> {
+    const body = { source, profile, ...(minutes === undefined ? {} : { minutes }) };
+    return this.admin("/automation/override", { method: "POST", body }) as Promise<AutomationState>;
+  }
+
+  /** End the manual override; the schedule and the silence fallback select again. */
+  releaseAutomation(): Promise<AutomationState> {
+    return this.admin("/automation/release", { method: "POST" }) as Promise<AutomationState>;
   }
 
   // Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
