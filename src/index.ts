@@ -420,7 +420,8 @@ export class NexuswaveClient {
   }
 
   /**
-   * Send an order to a node; administrator, technician or operator. `confirm` is never added by the client: without
+   * Send an order to a node; administrator, technician or operator, except `restart`, which the server refuses an operator
+   * (`403 forbidden`). `confirm` is never added by the client: without
    * `confirm: true` the server refuses the order that switches RF on (`transmitter.start`). `timeoutMs` is the time the
    * node has to finish, from 1000 to 600000 (the server takes 30000 without it). Follow the order with `commands`.
    */
