@@ -5,6 +5,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -78,7 +79,7 @@ class NexuswaveClient:
                 found = json.load(error).get("error")
                 if isinstance(found, str):
                     code = found
-            except (ValueError, AttributeError):
+            except (ValueError, AttributeError, RecursionError, OSError, http.client.HTTPException):
                 pass
             finally:
                 error.close()
