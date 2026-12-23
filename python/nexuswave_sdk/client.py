@@ -238,6 +238,29 @@ class NexuswaveClient:
         """The orders sent, newest first, with how each one ended."""
         return self._admin("GET", "/commands")["commands"]
 
+    # Main and backup chains. An order only changes which leg is selected: nothing goes to a transmitter.
+
+    def redundancy(self) -> dict[str, Any]:
+        """The state of each of the ``chains``, and whether it is ``simulated``. Read like the node list."""
+        return self._request("/api/v1/redundancy")
+
+    def redundancy_events(self, chain_id: str, after: int = 0) -> list[dict[str, Any]]:
+        """The switching events of a chain with a ``sequence`` above ``after``, oldest first."""
+        query = "?" + urlencode({"after": after}) if after > 0 else ""
+        return self._request(f"/api/v1/redundancy/{quote(chain_id, safe='')}/events{query}")["events"]
+
+    def select_redundancy_leg(self, chain_id: str, leg: str) -> dict[str, Any]:
+        """Select ``main`` or ``backup`` by hand and stop automatic switching; administrator, technician or operator."""
+        return self._admin("POST", f"/redundancy/{quote(chain_id, safe='')}/override", {"leg": leg})
+
+    def release_redundancy(self, chain_id: str) -> dict[str, Any]:
+        """End the manual override; the selected leg stays and the waiting times start again."""
+        return self._admin("POST", f"/redundancy/{quote(chain_id, safe='')}/release")
+
+    def unlock_redundancy(self, chain_id: str) -> dict[str, Any]:
+        """Clear the flapping and split brain locks; a conflict that is still there locks the chain again."""
+        return self._admin("POST", f"/redundancy/{quote(chain_id, safe='')}/unlock")
+
     # Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
 
     def update_status(self) -> dict[str, Any]:

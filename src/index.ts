@@ -78,6 +78,37 @@ export interface CommandState {
   reason?: string;
 }
 
+export type LegName = "main" | "backup";
+
+export interface RedundancyLeg {
+  leg: LegName;
+  health: "ok" | "degraded" | "failed" | "unknown";
+  usable: boolean;
+  reasons: string[];
+}
+
+/** A main and backup chain: which leg is selected. Selecting a leg never switches RF on. */
+export interface RedundancyStatus {
+  chain_id: string;
+  active: LegName;
+  mode: "automatic" | "manual";
+  locks: ("flapping" | "split_brain")[];
+  term: number;
+  time_ms: number;
+  last_switch_ms?: number;
+  legs: RedundancyLeg[];
+}
+
+export interface RedundancyEvent {
+  chain_id: string;
+  sequence: number;
+  time_ms: number;
+  kind: "leg_health" | "switch" | "override_set" | "override_released" | "locked" | "unlocked" | "no_usable_standby";
+  reason: string;
+  leg?: LegName;
+  by?: string;
+}
+
 /** The time allowed to the calls that move a whole package or derive a key. */
 const SLOW_MS = 120_000;
 
@@ -346,6 +377,34 @@ export class NexuswaveClient {
   /** The orders sent, newest first, with how each one ended. */
   async commands(): Promise<CommandState[]> {
     return ((await this.admin("/commands")) as { commands: CommandState[] }).commands;
+  }
+
+  // Main and backup chains. An order only changes which leg is selected: nothing goes to a transmitter.
+
+  /** The state of each chain; `simulated` says whether it comes from simulated inputs. Read like the node list. */
+  async redundancy(): Promise<{ chains: RedundancyStatus[]; simulated: boolean }> {
+    return (await this.request("/api/v1/redundancy", this.readHeaders())) as { chains: RedundancyStatus[]; simulated: boolean };
+  }
+
+  /** The switching events of a chain with a `sequence` above `after`, oldest first. */
+  async redundancyEvents(chainId: string, after = 0): Promise<RedundancyEvent[]> {
+    const path = `/api/v1/redundancy/${encodeURIComponent(chainId)}/events${after > 0 ? `?after=${after}` : ""}`;
+    return ((await this.request(path, this.readHeaders())) as { events: RedundancyEvent[] }).events;
+  }
+
+  /** Select a leg by hand and stop automatic switching; administrator, technician or operator. */
+  selectRedundancyLeg(chainId: string, leg: LegName): Promise<RedundancyStatus> {
+    return this.admin(`/redundancy/${encodeURIComponent(chainId)}/override`, { method: "POST", body: { leg } }) as Promise<RedundancyStatus>;
+  }
+
+  /** End the manual override; the selected leg stays and the waiting times start again. */
+  releaseRedundancy(chainId: string): Promise<RedundancyStatus> {
+    return this.admin(`/redundancy/${encodeURIComponent(chainId)}/release`, { method: "POST" }) as Promise<RedundancyStatus>;
+  }
+
+  /** Clear the flapping and split brain locks; a conflict that is still there locks the chain again. */
+  unlockRedundancy(chainId: string): Promise<RedundancyStatus> {
+    return this.admin(`/redundancy/${encodeURIComponent(chainId)}/unlock`, { method: "POST" }) as Promise<RedundancyStatus>;
   }
 
   // Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
