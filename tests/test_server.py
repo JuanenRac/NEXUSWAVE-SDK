@@ -60,7 +60,7 @@ class ServerTest(unittest.TestCase):
         self.ingest_token = secrets.token_urlsafe(32)
         env.update(NEXUSWAVE_PORT=str(port), NEXUSWAVE_DATA_DIR=folder.name, NEXUSWAVE_ADMIN_TOKEN=self.admin_token,
                    NEXUSWAVE_INGEST_TOKEN=self.ingest_token, NEXUSWAVE_UPDATE_SIMULATE="1",
-                   NEXUSWAVE_SIMULATE_CHAIN="1")
+                   NEXUSWAVE_SIMULATE_CHAIN="1", NEXUSWAVE_SIMULATE_AUTOMATION="1")
         node = shutil.which("node")
         process = subprocess.Popen([node, "dist/server.mjs"], cwd=server, env=env, stdout=subprocess.DEVNULL)
         self.addCleanup(process.wait, 10)
@@ -191,6 +191,27 @@ class ServerTest(unittest.TestCase):
         kinds = [event["kind"] for event in admin.redundancy_events(chain)]
         self.assertIn("override_released", kinds)
 
+    def test_the_audio_automation(self) -> None:
+        admin = self.admin()
+        try:
+            schedule = admin.automation_schedule()
+        except NexuswaveError as error:
+            if error.status != 404:
+                raise
+            self.skipTest("this server has no audio automation routes")
+        self.assertTrue(admin.automation()["available"])
+        saved = admin.save_automation_schedule(schedule)
+        self.assertEqual(saved["revision"], schedule["revision"] + 1)
+        self.refused("conflict", lambda: admin.save_automation_schedule(schedule))
+        source = saved["silence"]["fallback_source"]
+        held = admin.override_automation(source, saved["default"]["profile"], minutes=5)
+        self.assertEqual((held["mode"], held["source"]), ("manual", source))
+        self.refused("rejected", lambda: admin.override_automation("none-such", saved["default"]["profile"]))
+        self.assertEqual(admin.release_automation()["mode"], "automatic")
+        kinds = [event["kind"] for event in admin.automation_history()]
+        for kind in ("schedule_saved", "override_set", "override_released"):
+            self.assertIn(kind, kinds)
+
     def test_updates_from_github_and_by_package_against_the_simulated_machine(self) -> None:
         admin = self.admin()
         self.assertTrue(admin.update_status()["enabled"])
@@ -249,6 +270,10 @@ class ContractTest(unittest.TestCase):
             sdk.redundancy, lambda: sdk.redundancy_events("c"), lambda: sdk.select_redundancy_leg("c", "main"),
             lambda: sdk.release_redundancy("c"), lambda: sdk.unlock_redundancy("c"),
         ] if ("GET", "/api/v1/redundancy") in routes else []
+        automation = [
+            sdk.automation, sdk.automation_schedule, lambda: sdk.save_automation_schedule({}), sdk.automation_history,
+            lambda: sdk.override_automation("s", "p"), sdk.release_automation,
+        ] if ("GET", "/api/v1/automation") in routes else []
         with mock.patch.object(urllib.request, "urlopen", record):
             for call in (
                 sdk.info, sdk.nodes, sdk.chain, lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
@@ -259,7 +284,7 @@ class ContractTest(unittest.TestCase):
                 lambda: sdk.restore({}, "p"), sdk.update_status, lambda: sdk.check_update("server"),
                 lambda: sdk.upload_update("server", b"", "s"), lambda: sdk.apply_update("p", "server"),
                 lambda: sdk.rollback_update("server", "server"), lambda: sdk.renew_recovery_codes("p"), sdk.alarms,
-                lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, *chains, sdk.logout,
+                lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, *chains, *automation, sdk.logout,
             ):
                 try:
                     call()
