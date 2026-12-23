@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- README in eight languages brought up to date with what is on `main`, generated from NEXUSWAVE-DOCS.
+
 - Screenshot of the chain example taken again from a run against the current server (simulated values).
 
 - Python and TypeScript clients cover the main and backup chains: state, events, manual override, release and unlock. These calls only select a leg and never switch RF on. They need a NEXUSWAVE-SERVER that has these routes.
