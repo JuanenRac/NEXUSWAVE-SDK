@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- README (eight languages): the quick facts give the number of automated tests. The list of repositories includes NEXUSWAVE-IOS.
 - Python and TypeScript clients send the RDS settings of a station to an RDS node (`sendRds`, `send_rds`); `rds.apply` is a new name in the list of orders. It needs a NEXUSWAVE-SERVER that has this route.
 
 - Documented in both clients: the server refuses the order `restart` to an operator account (`403 forbidden`); administrators and technicians restart equipment. The server also limits each address to 300 requests a minute by default (`429 rate_limited`).
