@@ -21,6 +21,8 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | `server_info`, `server_logs`, `diagnostics`, `restart_server` | the server itself |
 | `redundancy`, `redundancyEvents` | `redundancy`, `redundancy_events` | main and backup chains: selected leg, health and switching events |
 | `selectRedundancyLeg`, `releaseRedundancy`, `unlockRedundancy` | `select_redundancy_leg`, `release_redundancy`, `unlock_redundancy` | select a leg by hand, end that and clear the locks; RF is never switched on |
+| `automation`, `automationSchedule`, `automationHistory` | `automation`, `automation_schedule`, `automation_history` | audio automation: what is selected now, the schedule and its history |
+| `saveAutomationSchedule`, `overrideAutomation`, `releaseAutomation` | `save_automation_schedule`, `override_automation`, `release_automation` | replace the schedule, select a source and a profile by hand and end that; RF is never switched on |
 | `updateStatus`, `checkUpdate`, `uploadUpdate` | `update_status`, `check_update`, `upload_update` | look at and stage an update |
 | `applyUpdate`, `rollbackUpdate` | `apply_update`, `rollback_update` | install or go back, with confirmation |
 

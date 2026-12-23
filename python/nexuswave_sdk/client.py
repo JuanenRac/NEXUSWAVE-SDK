@@ -262,6 +262,42 @@ class NexuswaveClient:
         """Clear the flapping and split brain locks; a conflict that is still there locks the chain again."""
         return self._admin("POST", f"/redundancy/{quote(chain_id, safe='')}/unlock")
 
+    # Audio automation. It only selects a source and a profile: no order goes to a node and RF is never switched on.
+
+    def automation(self) -> dict[str, Any]:
+        """What is selected now and why. With automation off only ``available`` (false) and ``simulated`` say anything.
+
+        Read like the node list.
+        """
+        return self._request("/api/v1/automation")
+
+    def automation_schedule(self) -> dict[str, Any]:
+        """Sources, profiles, default, calendar ``entries`` and silence fallback, with their ``revision``."""
+        return self._request("/api/v1/automation/schedule")
+
+    def save_automation_schedule(self, schedule: dict[str, Any]) -> dict[str, Any]:
+        """Replace the whole schedule and return it with its new ``revision``; administrator or technician.
+
+        ``schedule`` carries the ``revision`` that was read: the server refuses with ``conflict`` if it changed since.
+        """
+        return self._admin("PUT", "/automation/schedule", schedule)
+
+    def automation_history(self, after: int = 0) -> list[dict[str, Any]]:
+        """The events with a ``sequence`` above ``after``, oldest first."""
+        query = "?" + urlencode({"after": after}) if after > 0 else ""
+        return self._request("/api/v1/automation/history" + query)["events"]
+
+    def override_automation(self, source: str, profile: str, minutes: int | None = None) -> dict[str, Any]:
+        """Select by hand until released, or for ``minutes``; administrator, technician or operator."""
+        body: dict[str, Any] = {"source": source, "profile": profile}
+        if minutes is not None:
+            body["minutes"] = minutes
+        return self._admin("POST", "/automation/override", body)
+
+    def release_automation(self) -> dict[str, Any]:
+        """End the manual override; the schedule and the silence fallback select again."""
+        return self._admin("POST", "/automation/release")
+
     # Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
 
     def update_status(self) -> dict[str, Any]:
