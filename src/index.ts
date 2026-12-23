@@ -63,8 +63,8 @@ export interface AlarmHistoryEntry {
   actor?: string;
 }
 
-/** The only orders there are; `transmitter.start` switches RF on. */
-export type CommandName = "identify" | "restart" | "transmitter.start" | "transmitter.stop";
+/** The only orders there are; `transmitter.start` switches RF on. `rds.apply` is sent with `sendRds`. */
+export type CommandName = "identify" | "restart" | "transmitter.start" | "transmitter.stop" | "rds.apply";
 
 export interface CommandState {
   request_id: string;
@@ -426,7 +426,7 @@ export class NexuswaveClient {
    */
   sendCommand(
     nodeId: string,
-    name: CommandName,
+    name: Exclude<CommandName, "rds.apply">,
     options: { arguments?: Record<string, unknown>; confirm?: boolean; timeoutMs?: number } = {},
   ): Promise<CommandState> {
     const body = {
@@ -436,6 +436,15 @@ export class NexuswaveClient {
       ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }),
     };
     return this.admin(`/nodes/${encodeURIComponent(nodeId)}/commands`, { method: "POST", body }) as Promise<CommandState>;
+  }
+
+  /**
+   * Send the RDS settings of a station to an RDS node; administrator, technician or operator. `settings` is the text of
+   * the RDS editor (`nexuswave-rds=1` and `key=value` lines). The node checks it: follow the order with `commands`.
+   */
+  sendRds(nodeId: string, settings: string, options: { timeoutMs?: number } = {}): Promise<CommandState> {
+    const body = { settings, ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }) };
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/rds`, { method: "POST", body }) as Promise<CommandState>;
   }
 
   /** The orders sent, newest first, with how each one ended. */
