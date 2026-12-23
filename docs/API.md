@@ -1,0 +1,22 @@
+# Client interface
+
+Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python/nexuswave_sdk`). Names are camelCase in one and snake_case in the other. What each route needs is in the documentation of NEXUSWAVE-SERVER.
+
+| TypeScript | Python | What it does |
+|---|---|---|
+| `info` | `info` | name and version of the server |
+| `nodes` | `nodes` | known nodes |
+| `chain` | `chain` | status of the audio chain; nodes outside the contract are left out |
+| `events` | `events` | node lists as they change |
+| `send` | `send` | one message, with the ingest token |
+| `login`, `logout`, `me` | `login`, `logout`, `me` | session and own account |
+| `changePassword` | `change_password` | own password |
+| `setupTwoFactor`, `confirmTwoFactor`, `disableTwoFactor` | `setup_two_factor`, `confirm_two_factor`, `disable_two_factor` | second factor |
+| `users`, `createUser`, `changeUser`, `deleteUser` | `users`, `create_user`, `change_user`, `delete_user` | accounts |
+| `auditLog` | `audit` | who did what |
+| `backup`, `restore` | `backup`, `restore` | encrypted backup; restoring needs confirmation |
+| `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | `server_info`, `server_logs`, `diagnostics`, `restart_server` | the server itself |
+| `updateStatus`, `checkUpdate`, `uploadUpdate` | `update_status`, `check_update`, `upload_update` | look at and stage an update |
+| `applyUpdate`, `rollbackUpdate` | `apply_update`, `rollback_update` | install or go back, with confirmation |
+
+A refusal of the server raises `NexuswaveError` with the HTTP `status` and the error `code`. `makeEnvelope` and `make_envelope` build a message of the contract; `readChain` and `read_chain` check a chain status.

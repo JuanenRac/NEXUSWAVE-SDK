@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Documentation of the client interface, installation, security and tests (`docs/`), with a test that every public call of both clients is documented.
+
 - Python and TypeScript clients cover the server panel: information, logs, diagnostics and the confirmed restart.
 - Python and TypeScript clients cover signing in, the own account and its second factor, the accounts, the audit log, backup and restore, and the updates of the server and Studio, with a session or the administrator token (`docs/ACCOUNTS.md`).
 - Tests of both clients against a real server, and a check that the client and the server contract have the same routes. CI builds the current `main` of NEXUSWAVE-SERVER.
