@@ -9,6 +9,8 @@
 | `audit`, `update_status`, `check_update` | `auditLog`, `updateStatus`, `checkUpdate` | administrator or technician |
 | `server_info`, `server_logs`, `diagnostics` | `serverInfo`, `serverLogs`, `diagnostics` | administrator or technician |
 | `restart_server` | `restartServer` | administrator |
+| `send_command` with `identify`, `transmitter.start` or `transmitter.stop` | `sendCommand` | administrator, technician or operator |
+| `send_command` with `restart` | `sendCommand` | administrator or technician |
 | `backup`, `restore` | `backup`, `restore` | administrator |
 | `upload_update`, `apply_update`, `rollback_update` | `uploadUpdate`, `applyUpdate`, `rollbackUpdate` | administrator |
 

@@ -222,7 +222,7 @@ class NexuswaveClient:
                      timeout_ms: int | None = None) -> dict[str, Any]:
         """Send ``identify``, ``restart``, ``transmitter.start`` or ``transmitter.stop`` to a node.
 
-        ``confirm`` is never added by the client: without it the server refuses the order that switches RF on
+        The server refuses ``restart`` to an operator account (``403 forbidden``). ``confirm`` is never added by the client: without it the server refuses the order that switches RF on
         (``transmitter.start``). ``timeout_ms`` is the time the node has to finish, from 1000 to 600000 (the server takes
         30000 without it). Follow the order with ``commands``.
         """
