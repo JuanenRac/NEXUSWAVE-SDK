@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- README in eight languages brought up to date with what is on `main`, generated from NEXUSWAVE-DOCS.
+
+- Screenshot of the chain example taken again from a run against the current server (simulated values).
+
 - Fixed (Python client): a refusal whose body was cut short now raises `NexuswaveError` with its status, and a message of the event socket nested too deeply is skipped instead of ending the listening with an error.
 - Tests of what every call of the Python client sends and of the cuts and wrong frames of the event socket.
 - Python and TypeScript clients cover the main and backup chains: state, events, manual override, release and unlock. These calls only select a leg and never switch RF on. They need a NEXUSWAVE-SERVER that has these routes.

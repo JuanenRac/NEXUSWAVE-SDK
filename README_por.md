@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 O NEXUSWAVE é uma plataforma modular de nós, subsistemas e ferramentas para gerar, processar, distribuir, supervisionar e controlar a radiodifusão FM analógica. Trabalha com MPX em banda base; não gera nem amplifica RF.
 
-Bibliotecas para que outros programas falem com o NEXUSWAVE-SERVER pela sua interface documentada, em TypeScript e em Python. Apenas chamam a API; não contêm lógica de servidor nem de nó. Ambos os clientes leem GET /api/v1/chain de forma estrita, geram erros tipados com o código do servidor e constroem envelopes de mensagem válidos; experimentado apenas contra um servidor de substituição em simulação. Ambos podem enviar o token de leitura a um servidor que o peça e ouvir o seu socket de eventos (em TypeScript, o token nesse socket precisa de Node.js).
+Bibliotecas para que outros programas falem com o NEXUSWAVE-SERVER pela sua interface documentada, em TypeScript e em Python. Apenas chamam a API; não contêm lógica de servidor nem de nó. Ambos os clientes leem GET /api/v1/chain de forma estrita, geram erros tipados com o código do servidor e constroem envelopes de mensagem válidos; experimentado apenas contra um servidor de substituição em simulação. Ambos podem enviar o token de leitura a um servidor que o peça e ouvir o seu socket de eventos (em TypeScript, o token nesse socket precisa de Node.js). Ambos têm ainda as chamadas das cadeias principal e de reserva, que apenas escolhem um ramo.
 
 ## Capturas de ecrã
 
