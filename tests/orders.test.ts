@@ -1,0 +1,63 @@
+// NEXUSWAVE-SDK - alarms, orders, recovery codes and Retry-After of the TypeScript client, against a stand-in fetch.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { NexuswaveClient, NexuswaveError } from "../src/index";
+
+interface Sent {
+  method: string;
+  path: string;
+  authorization: string | undefined;
+  body: unknown;
+}
+
+function standIn(answer: () => Response = () => Response.json({ commands: [], active: [], history: [] })) {
+  const sent: Sent[] = [];
+  const fetcher = (async (input: URL, init: RequestInit = {}) => {
+    const headers = (init.headers ?? {}) as Record<string, string>;
+    sent.push({
+      method: init.method ?? "GET",
+      path: input.pathname,
+      authorization: headers.authorization,
+      body: init.body === undefined ? undefined : JSON.parse(String(init.body)),
+    });
+    return answer();
+  }) as typeof fetch;
+  return { sent, client: new NexuswaveClient("http://127.0.0.1:9", null, fetcher, 5000, "read", "admin") };
+}
+
+test("an order is only confirmed when the caller says so", async () => {
+  const { sent, client } = standIn();
+  await client.sendCommand("tx-1", "transmitter.start");
+  await client.sendCommand("tx-1", "transmitter.start", { confirm: false });
+  await client.sendCommand("tx-1", "transmitter.start", { confirm: true, timeoutMs: 5000, arguments: { a: 1 } });
+  assert.deepEqual(sent.map((call) => call.body), [
+    { name: "transmitter.start" },
+    { name: "transmitter.start" },
+    { name: "transmitter.start", arguments: { a: 1 }, confirm: true, timeout_ms: 5000 },
+  ]);
+  assert.deepEqual([sent[0].method, sent[0].path, sent[0].authorization], ["POST", "/api/v1/nodes/tx-1/commands", "Bearer admin"]);
+});
+
+test("alarms are read like the nodes and the rest goes as an account", async () => {
+  const { sent, client } = standIn();
+  assert.deepEqual((await client.alarms()).active, []);
+  await client.acknowledgeAlarm("tx-1", "hot");
+  assert.deepEqual(await client.commands(), []);
+  await client.renewRecoveryCodes("a password");
+  assert.deepEqual(sent.map((call) => [call.method, call.path, call.authorization]), [
+    ["GET", "/api/v1/alarms", "Bearer read"],
+    ["POST", "/api/v1/alarms/acknowledge", "Bearer admin"],
+    ["GET", "/api/v1/commands", "Bearer admin"],
+    // The recovery codes belong to the signed in account: without a session nothing else is sent in its place.
+    ["POST", "/api/v1/me/2fa/recovery", undefined],
+  ]);
+  assert.deepEqual(sent[1].body, { node_id: "tx-1", code: "hot" });
+});
+
+test("the wait of a refusal is kept", async () => {
+  const limited = () => Response.json({ error: "rate_limited" }, { status: 429, headers: { "retry-after": "7" } });
+  const { client } = standIn(limited);
+  await assert.rejects(client.nodes(), (error: unknown) => error instanceof NexuswaveError && error.code === "rate_limited" && error.retryAfterS === 7);
+});

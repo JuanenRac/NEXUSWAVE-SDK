@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Python and TypeScript clients cover the alarms of the nodes, the orders to them (an order that switches RF on is only confirmed when the caller says so) and new recovery codes of the second factor.
+- A refusal carries the seconds of `Retry-After` when the server sends them (`retryAfterS`, `retry_after_s`).
 - Documentation of the client interface, installation, security and tests (`docs/`), with a test that every public call of both clients is documented.
 
 - Python and TypeScript clients cover the server panel: information, logs, diagnostics and the confirmed restart.

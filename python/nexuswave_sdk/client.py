@@ -19,10 +19,12 @@ from nexuswave_sdk.events import iter_node_lists
 class NexuswaveError(Exception):
     """The server answered with an error: the HTTP status and the error code it gave."""
 
-    def __init__(self, status: int, code: str) -> None:
+    def __init__(self, status: int, code: str, retry_after_s: int | None = None) -> None:
+        """``retry_after_s`` is the ``Retry-After`` of the answer, when the server sent one."""
         super().__init__(f"NEXUSWAVE request failed with status {status} ({code})")
         self.status = status
         self.code = code
+        self.retry_after_s = retry_after_s
 
 
 class NexuswaveClient:
@@ -80,7 +82,8 @@ class NexuswaveClient:
                 pass
             finally:
                 error.close()
-            raise NexuswaveError(error.code, code) from None
+            wait = str(error.headers.get("retry-after") if error.headers else "")
+            raise NexuswaveError(error.code, code, int(wait) if wait.isdigit() and int(wait) > 0 else None) from None
 
     def info(self) -> dict[str, str]:
         return self._request("/api/v1/info")
@@ -149,6 +152,10 @@ class NexuswaveClient:
     def disable_two_factor(self, password: str) -> None:
         self._own("POST", "/me/2fa/disable", {"password": password})
 
+    def renew_recovery_codes(self, password: str) -> dict[str, Any]:
+        """New ``recovery_codes`` of the second factor; the old ones stop working and these are not shown again."""
+        return self._own("POST", "/me/2fa/recovery", {"password": password})
+
     def users(self) -> list[dict[str, Any]]:
         return self._admin("GET", "/users")["users"]
 
@@ -199,6 +206,37 @@ class NexuswaveClient:
     def restart_server(self, confirm: bool = False) -> dict[str, Any]:
         """End the server so that the service manager starts it again. Refused without ``confirm`` or if it is not allowed."""
         return self._admin("POST", "/system/restart", {"confirm": "restart"} if confirm else {})
+
+    # Alarms of the nodes and orders to them.
+
+    def alarms(self) -> dict[str, list[dict[str, Any]]]:
+        """``active`` alarms, the worst first, and their ``history``, newest first. Read like the node list."""
+        return self._request("/api/v1/alarms")
+
+    def acknowledge_alarm(self, node_id: str, code: str) -> dict[str, Any]:
+        """Say that an active alarm has been seen; administrator, technician or operator."""
+        return self._admin("POST", "/alarms/acknowledge", {"node_id": node_id, "code": code})
+
+    def send_command(self, node_id: str, name: str, *, arguments: dict[str, Any] | None = None, confirm: bool = False,
+                     timeout_ms: int | None = None) -> dict[str, Any]:
+        """Send ``identify``, ``restart``, ``transmitter.start`` or ``transmitter.stop`` to a node.
+
+        ``confirm`` is never added by the client: without it the server refuses the order that switches RF on
+        (``transmitter.start``). ``timeout_ms`` is the time the node has to finish, from 1000 to 600000 (the server takes
+        30000 without it). Follow the order with ``commands``.
+        """
+        body: dict[str, Any] = {"name": name}
+        if arguments is not None:
+            body["arguments"] = arguments
+        if confirm is True:
+            body["confirm"] = True
+        if timeout_ms is not None:
+            body["timeout_ms"] = timeout_ms
+        return self._admin("POST", f"/nodes/{quote(node_id, safe='')}/commands", body)
+
+    def commands(self) -> list[dict[str, Any]]:
+        """The orders sent, newest first, with how each one ended."""
+        return self._admin("GET", "/commands")["commands"]
 
     # Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
 

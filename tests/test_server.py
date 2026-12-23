@@ -30,12 +30,10 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from nexuswave_sdk import NexuswaveClient, NexuswaveError
+from nexuswave_sdk import NexuswaveClient, NexuswaveError, make_envelope
 
 SERVER_DIR = os.environ.get("NEXUSWAVE_SERVER_DIR", "")
 SKIP = "NEXUSWAVE_SERVER_DIR is not set; the tests against a real server are skipped"
-# Routes of the second factor that this SDK does not cover yet.
-NOT_COVERED = re.compile(r"recover|qr", re.IGNORECASE)
 
 
 def one_time_code(secret: str, offset: int = 0) -> str:
@@ -59,8 +57,9 @@ class ServerTest(unittest.TestCase):
             port = probe.getsockname()[1]
         self.admin_token = secrets.token_urlsafe(32)
         env = {key: value for key, value in os.environ.items() if not key.startswith("NEXUSWAVE_") and key != "STATE_DIRECTORY"}
+        self.ingest_token = secrets.token_urlsafe(32)
         env.update(NEXUSWAVE_PORT=str(port), NEXUSWAVE_DATA_DIR=folder.name, NEXUSWAVE_ADMIN_TOKEN=self.admin_token,
-                   NEXUSWAVE_UPDATE_SIMULATE="1")
+                   NEXUSWAVE_INGEST_TOKEN=self.ingest_token, NEXUSWAVE_UPDATE_SIMULATE="1")
         node = shutil.which("node")
         process = subprocess.Popen([node, "dist/server.mjs"], cwd=server, env=env, stdout=subprocess.DEVNULL)
         self.addCleanup(process.wait, 10)
@@ -154,6 +153,25 @@ class ServerTest(unittest.TestCase):
         ana.login("ana", password)
         self.refused("forbidden", ana.server_logs)
 
+    def test_alarms_orders_and_recovery_codes(self) -> None:
+        sdk = NexuswaveClient(self.url, self.ingest_token, admin_token=self.admin_token)
+        payload = {"code": "over_temperature", "severity": "warning", "active": True}
+        sdk.send(make_envelope("node.alarm.event", "mpx-1", payload))
+        self.assertEqual([alarm["code"] for alarm in sdk.alarms()["active"]], ["over_temperature"])
+        self.assertTrue(sdk.acknowledge_alarm("mpx-1", "over_temperature")["acknowledged"])
+        self.refused("not_found", lambda: sdk.acknowledge_alarm("mpx-1", "none_such"))
+        self.assertEqual(sdk.commands(), [])
+        # RF is not switched on without saying so, and this server has no broker to send anything to.
+        self.refused("not_confirmed", lambda: sdk.send_command("mpx-1", "transmitter.start"))
+        self.refused("no_broker", lambda: sdk.send_command("mpx-1", "identify"))
+        password = secrets.token_urlsafe(16)
+        sdk.create_user("root", password, "admin")
+        root = NexuswaveClient(self.url)
+        root.login("root", password)
+        self.refused("not_on", lambda: root.renew_recovery_codes(password))
+        first = root.confirm_two_factor(one_time_code(root.setup_two_factor(password)["secret"]))["recovery_codes"]
+        self.assertNotEqual(root.renew_recovery_codes(password)["recovery_codes"], first)
+
     def test_updates_from_github_and_by_package_against_the_simulated_machine(self) -> None:
         admin = self.admin()
         self.assertTrue(admin.update_status()["enabled"])
@@ -216,7 +234,8 @@ class ContractTest(unittest.TestCase):
                 lambda: sdk.change_user("n", role="admin"), lambda: sdk.delete_user("n"), sdk.audit, lambda: sdk.backup("p"),
                 lambda: sdk.restore({}, "p"), sdk.update_status, lambda: sdk.check_update("server"),
                 lambda: sdk.upload_update("server", b"", "s"), lambda: sdk.apply_update("p", "server"),
-                lambda: sdk.rollback_update("server", "server"), sdk.logout,
+                lambda: sdk.rollback_update("server", "server"), lambda: sdk.renew_recovery_codes("p"), sdk.alarms,
+                lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, sdk.logout,
             ):
                 try:
                     call()
@@ -230,7 +249,7 @@ class ContractTest(unittest.TestCase):
         unknown = [f"{used} {url}" for used, url in sent if not any(used == m and matches(p, url) for m, p in routes)]
         self.assertEqual(unknown, [], "a client call reaches a route that is not in the contract")
         # The liveness probe and the event socket are not calls of the client.
-        missing = sorted(f"{m} {p}" for m, p in routes - reached if p != "/healthz" and not NOT_COVERED.search(p))
+        missing = sorted(f"{m} {p}" for m, p in routes - reached if p != "/healthz")
         self.assertEqual(missing, [], "a route of the contract has no client call")
 
 

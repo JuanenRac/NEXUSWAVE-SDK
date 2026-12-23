@@ -8,7 +8,8 @@ export { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelop
 
 /** The server answered with an error: the HTTP status and the error code it gave. */
 export class NexuswaveError extends Error {
-  constructor(readonly status: number, readonly code: string) {
+  /** `retryAfterS` is the `Retry-After` of the answer, when the server sent one: seconds to wait before trying again. */
+  constructor(readonly status: number, readonly code: string, readonly retryAfterS?: number) {
     super(`NEXUSWAVE request failed with status ${status} (${code})`);
     this.name = "NexuswaveError";
   }
@@ -38,6 +39,43 @@ export interface Account {
   name: string;
   role: Role;
   totp: boolean;
+}
+
+export type Severity = "info" | "warning" | "critical";
+
+export interface AlarmState {
+  node_id: string;
+  code: string;
+  severity: Severity;
+  message?: string;
+  acknowledged: boolean;
+  acknowledged_by?: string;
+  since_ms: number;
+  updated_ms: number;
+}
+
+export interface AlarmHistoryEntry {
+  node_id: string;
+  code: string;
+  severity: Severity;
+  kind: "raised" | "acknowledged" | "cleared";
+  at_ms: number;
+  actor?: string;
+}
+
+/** The only orders there are; `transmitter.start` switches RF on. */
+export type CommandName = "identify" | "restart" | "transmitter.start" | "transmitter.stop";
+
+export interface CommandState {
+  request_id: string;
+  node_id: string;
+  name: CommandName;
+  status: "sent" | "acknowledged" | "done" | "rejected" | "failed" | "timed_out";
+  sent_ms: number;
+  updated_ms: number;
+  expires_ms: number;
+  actor: string;
+  reason?: string;
 }
 
 /** The time allowed to the calls that move a whole package or derive a key. */
@@ -97,7 +135,8 @@ export class NexuswaveClient {
       } catch {
         // the body is not JSON: the status is all there is
       }
-      throw new NexuswaveError(response.status, code);
+      const wait = Number(response.headers?.get("retry-after") ?? "");
+      throw new NexuswaveError(response.status, code, Number.isInteger(wait) && wait > 0 ? wait : undefined);
     }
     return response.json();
   }
@@ -209,6 +248,11 @@ export class NexuswaveClient {
     await this.own("/me/2fa/disable", { method: "POST", body: { password } });
   }
 
+  /** New recovery codes of the second factor; the old ones stop working and these are not shown again. */
+  renewRecoveryCodes(password: string): Promise<{ recovery_codes: string[] }> {
+    return this.own("/me/2fa/recovery", { method: "POST", body: { password } }) as Promise<{ recovery_codes: string[] }>;
+  }
+
   async users(): Promise<(Account & { created: string })[]> {
     return ((await this.admin("/users")) as { users: (Account & { created: string })[] }).users;
   }
@@ -266,6 +310,42 @@ export class NexuswaveClient {
   /** End the server so that the service manager starts it again. Refused without `confirm` or if it is not allowed. */
   restartServer(confirm = false): Promise<unknown> {
     return this.admin("/system/restart", { method: "POST", body: confirm ? { confirm: "restart" } : {} });
+  }
+
+  // Alarms of the nodes and orders to them.
+
+  /** Active alarms, the worst first, and their history, newest first. Read like the node list. */
+  async alarms(): Promise<{ active: AlarmState[]; history: AlarmHistoryEntry[] }> {
+    return (await this.request("/api/v1/alarms", this.readHeaders())) as { active: AlarmState[]; history: AlarmHistoryEntry[] };
+  }
+
+  /** Say that an active alarm has been seen; administrator, technician or operator. */
+  acknowledgeAlarm(nodeId: string, code: string): Promise<AlarmState> {
+    return this.admin("/alarms/acknowledge", { method: "POST", body: { node_id: nodeId, code } }) as Promise<AlarmState>;
+  }
+
+  /**
+   * Send an order to a node; administrator, technician or operator. `confirm` is never added by the client: without
+   * `confirm: true` the server refuses the order that switches RF on (`transmitter.start`). `timeoutMs` is the time the
+   * node has to finish, from 1000 to 600000 (the server takes 30000 without it). Follow the order with `commands`.
+   */
+  sendCommand(
+    nodeId: string,
+    name: CommandName,
+    options: { arguments?: Record<string, unknown>; confirm?: boolean; timeoutMs?: number } = {},
+  ): Promise<CommandState> {
+    const body = {
+      name,
+      ...(options.arguments === undefined ? {} : { arguments: options.arguments }),
+      ...(options.confirm === true ? { confirm: true } : {}),
+      ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }),
+    };
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/commands`, { method: "POST", body }) as Promise<CommandState>;
+  }
+
+  /** The orders sent, newest first, with how each one ended. */
+  async commands(): Promise<CommandState[]> {
+    return ((await this.admin("/commands")) as { commands: CommandState[] }).commands;
   }
 
   // Updates of the server and Studio. Installing is a second step, after a plan has been looked at.
