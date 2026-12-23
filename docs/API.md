@@ -19,6 +19,8 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `alarms`, `acknowledgeAlarm` | `alarms`, `acknowledge_alarm` | alarms of the nodes and saying that one was seen |
 | `sendCommand`, `commands` | `send_command`, `commands` | orders to nodes and how they ended; the one that switches RF on needs `confirm` |
 | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | `server_info`, `server_logs`, `diagnostics`, `restart_server` | the server itself |
+| `redundancy`, `redundancyEvents` | `redundancy`, `redundancy_events` | main and backup chains: selected leg, health and switching events |
+| `selectRedundancyLeg`, `releaseRedundancy`, `unlockRedundancy` | `select_redundancy_leg`, `release_redundancy`, `unlock_redundancy` | select a leg by hand, end that and clear the locks; RF is never switched on |
 | `updateStatus`, `checkUpdate`, `uploadUpdate` | `update_status`, `check_update`, `upload_update` | look at and stage an update |
 | `applyUpdate`, `rollbackUpdate` | `apply_update`, `rollback_update` | install or go back, with confirmation |
 
