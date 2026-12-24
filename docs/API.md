@@ -17,6 +17,7 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `users`, `createUser`, `changeUser`, `deleteUser` | `users`, `create_user`, `change_user`, `delete_user` | accounts |
 | `auditLog` | `audit` | who did what |
 | `backup`, `restore` | `backup`, `restore` | encrypted backup; restoring needs confirmation |
+| `history`, `nodeHistory` | `history`, `node_history` | the readings the server keeps of each node, over time |
 | `alarms`, `acknowledgeAlarm` | `alarms`, `acknowledge_alarm` | alarms of the nodes and saying that one was seen |
 | `sendCommand`, `commands` | `send_command`, `commands` | orders to nodes and how they ended; the one that switches RF on needs `confirm` |
 | `sendRds` | `send_rds` | the RDS settings of a station to an RDS node; they appear in `commands` as `rds.apply` |

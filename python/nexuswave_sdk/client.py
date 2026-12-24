@@ -100,6 +100,17 @@ class NexuswaveClient:
         """Status of the audio chain; the nodes that do not follow the contract are left out."""
         return read_chain(self._request("/api/v1/chain"))
 
+    def history(self) -> dict[str, Any]:
+        """The series of readings the server keeps; ``retention_hours`` is 0 when it keeps none."""
+        return self._request("/api/v1/history")
+
+    def node_history(self, node_id: str, from_ms: int | None = None, to_ms: int | None = None,
+                     max_points: int | None = None) -> dict[str, Any]:
+        """The readings of one node (the last hour when no moment is given), at most ``max_points`` for each series."""
+        asked = {"from_ms": from_ms, "to_ms": to_ms, "max_points": max_points}
+        query = urlencode({name: value for name, value in asked.items() if value is not None})
+        return self._request("/api/v1/history/" + quote(node_id, safe="") + ("?" + query if query else ""))
+
     def events(self, idle_timeout: float | None = None) -> Iterator[list[dict[str, Any]]]:
         """Node lists of the event socket, one for each message, until the server closes it.
 
