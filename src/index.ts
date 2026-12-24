@@ -2,15 +2,15 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 import { readChain, type ChainStatus } from "./chain";
-import type { EmissionLog } from "./emission";
+import type { EmissionLog, EmissionSettings } from "./emission";
 import type { HistoryData, HistoryIndex, HistorySettings } from "./history";
 import type { PowerSchedule, PowerStatus } from "./power";
 import type { RdsLive, RdsPreview, RdsProgramme, RdsSource, RdsSourceTestResult, RdsSourceValue } from "./rds";
 
 export { readChain, validChainNode, type ChainMeters, type ChainNode, type ChainStatus, type ChannelLevel } from "./chain";
 export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySeries, HistorySeriesInfo, HistorySettings } from "./history";
-export type { EmissionEntry, EmissionLog } from "./emission";
-export type { PowerSchedule, PowerSlot, PowerStatus } from "./power";
+export type { EmissionEntry, EmissionLog, EmissionSettings, Silence } from "./emission";
+export type { PowerHold, PowerNodeReport, PowerOrder, PowerReason, PowerSchedule, PowerSlot, PowerStatus } from "./power";
 export type {
   RdsInterrupt, RdsLive, RdsNameFrame, RdsPart, RdsPreview, RdsProgramme, RdsRotation, RdsSlot, RdsSource, RdsSourceStatus,
   RdsSourceTestResult, RdsSourceValue,
@@ -76,7 +76,7 @@ export interface AlarmHistoryEntry {
 }
 
 /** The only orders there are; `transmitter.start` switches RF on. `rds.apply` is sent with `sendRds`. */
-export type CommandName = "identify" | "restart" | "transmitter.start" | "transmitter.stop" | "rds.apply";
+export type CommandName = "identify" | "restart" | "transmitter.start" | "transmitter.stop" | "rds.apply" | "transmitter.power.set";
 
 export interface CommandState {
   request_id: string;
@@ -306,7 +306,27 @@ export class NexuswaveClient {
     return (await this.request(`/api/v1/emission${text === "" ? "" : `?${text}`}`, this.readHeaders())) as EmissionLog;
   }
 
-  // Power timetable of a transmitter. In simulation: the server computes a level and sends nothing; RF is never switched on.
+  /** Whether the silences the nodes report are recorded. Read like the node list. */
+  async emissionSettings(): Promise<EmissionSettings> {
+    return (await this.request("/api/v1/emission/settings", this.readHeaders())) as EmissionSettings;
+  }
+
+  /** Switch the recording of silences on or off; administrator or technician. */
+  saveEmissionSettings(silenceLog: boolean): Promise<EmissionSettings> {
+    return this.admin("/emission/settings", { method: "PUT", body: { silence_log: silenceLog } }) as Promise<EmissionSettings>;
+  }
+
+  // Power of a transmitter. With `send` on, the level of the timetable goes to the node; nothing here switches RF on.
+
+  /**
+   * One power setpoint by hand, in watts; administrator or technician. The node applies its own maximum: follow the order with
+   * `commands`. Refused with the code `timetable` when the timetable of the node sends its power, and with `fault`, `interlock`
+   * or `mute` while the node is held (then only 0 W is taken).
+   */
+  setPower(nodeId: string, powerW: number, options: { timeoutMs?: number } = {}): Promise<CommandState> {
+    const body = { power_w: powerW, ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }) };
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/power`, { method: "POST", body }) as Promise<CommandState>;
+  }
 
   async powerSchedule(nodeId: string): Promise<PowerStatus> {
     return (await this.request(`/api/v1/nodes/${encodeURIComponent(nodeId)}/power-schedule`, this.readHeaders())) as PowerStatus;
@@ -524,7 +544,7 @@ export class NexuswaveClient {
    */
   sendCommand(
     nodeId: string,
-    name: Exclude<CommandName, "rds.apply">,
+    name: Exclude<CommandName, "rds.apply" | "transmitter.power.set">,
     options: { arguments?: Record<string, unknown>; confirm?: boolean; timeoutMs?: number } = {},
   ): Promise<CommandState> {
     const body = {

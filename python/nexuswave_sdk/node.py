@@ -8,6 +8,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from collections import OrderedDict
@@ -19,7 +20,13 @@ from nexuswave_sdk.chain import valid_chain_node
 from nexuswave_sdk.envelope import CHANNELS, SCHEMA_VERSION, make_envelope
 
 #: The orders a server sends. ``transmitter.start`` switches RF on.
-COMMAND_NAMES = ("identify", "restart", "transmitter.start", "transmitter.stop", "rds.apply")
+COMMAND_NAMES = ("identify", "restart", "transmitter.start", "transmitter.stop", "rds.apply", "transmitter.power.set")
+#: One power setpoint, ``arguments["power_w"]`` in watts. It never switches RF on.
+POWER_SET = "transmitter.power.set"
+#: The reason of a ``done`` when the node's own maximum won.
+LIMITED_TO_NODE_MAXIMUM = "limited_to_node_maximum"
+#: The reasons of a node for a ``nack`` of ``transmitter.power.set``.
+POWER_REFUSALS = ("power_control_off", "no_node_maximum", "no_transmitter_adapter", "invalid_power", "fault", "interlock_open", "muted")
 RF_ON_COMMANDS = ("transmitter.start",)
 RESULTS = ("ack", "nack", "done", "failed")
 SEVERITIES = ("info", "warning", "critical")
@@ -158,6 +165,18 @@ class NexuswaveNode:
         if about is not None:
             payload["node_id"] = _check_node_id(about)
         return self.message("node.alarm.event", payload)
+
+    def transmitter_status(self, metrics: dict[str, float], simulated: bool | None = None) -> dict[str, Any]:
+        """The report of the node of a transmitter: figures such as ``forward_power_w``, ``frequency_mhz``, ``power_setpoint_w``
+        and ``power_max_w``, and ``fault_active``, ``interlock_open`` and ``muted`` as 0 or 1. Say ``simulated`` True when
+        nothing was measured."""
+        if not isinstance(metrics, dict) or not all(
+                isinstance(name, str) and type(value) in (int, float) and math.isfinite(value) for name, value in metrics.items()):
+            raise ValueError("the metrics are names with finite numbers")
+        payload: dict[str, Any] = {"node_id": self.node_id, "metrics": dict(metrics)}
+        if simulated is not None:
+            payload["simulated"] = simulated
+        return self.message("transmitter.status", payload)
 
     def read_command(self, data: bytes | str) -> Command | None:
         """As ``parse_command``; an order delivered twice is only returned once."""

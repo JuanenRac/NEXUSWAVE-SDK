@@ -20,7 +20,9 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `history`, `nodeHistory` | `history`, `node_history` | the readings the server keeps of each node, over time |
 | `historySettings`, `saveHistorySettings` | `history_settings`, `save_history_settings` | how long the readings are kept, within what the disk and the memory allow |
 | `emission` | `emission` | which source and profile were selected on air, period by period |
-| `powerSchedule`, `savePowerSchedule` | `power_schedule`, `save_power_schedule` | power timetable of a transmitter; simulation only, nothing is sent and RF is never switched on; off until `enabled` |
+| `powerSchedule`, `savePowerSchedule` | `power_schedule`, `save_power_schedule` | power timetable of a transmitter; off until `enabled`, it goes to the node only with `send`, `mute` holds it at 0 W and RF is never switched on |
+| `setPower` | `set_power` | one power setpoint by hand to the node of a transmitter; the node's own maximum wins |
+| `emissionSettings`, `saveEmissionSettings` | `emission_settings`, `save_emission_settings` | whether the silences the nodes report are recorded; they come in `emission` as `silences` |
 | `rdsLive`, `saveRdsLive`, `previewRdsLive` | `rds_live`, `save_rds_live`, `preview_rds_live` | live texts of the RDS of a node: names and RadioTexts in turn, sources and timetable; off until `enabled` |
 | `testRdsSource`, `pushRdsSourceValue` | `test_rds_source`, `push_rds_source_value` | try a source of live texts, and bring a text to a webhook source |
 | `alarms`, `acknowledgeAlarm` | `alarms`, `acknowledge_alarm` | alarms of the nodes and saying that one was seen |
@@ -43,12 +45,15 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `new NexuswaveNode(id)` | `NexuswaveNode(id)` | the node |
 | `heartbeat`, `health`, `capabilities` | the same | that it is there, how it is and what it can do |
 | `alarm` | `alarm` | raise or clear an alarm |
+| `transmitterStatus` | `transmitter_status` | the report of the node of a transmitter |
 | `message` | `message` | any other message of the contract |
 | `chainStatus` | `chain_status` | the status of its audio chain, published retained on `chainTopic` / `chain_topic` |
 | `readCommand` | `read_command` | an order for this node; null when it is for another, expired, malformed or already read |
 | `result` | `result` | `ack` or `nack` on receipt, then `done` or `failed` |
 | `topic`, `commandTopic`, `chainTopic` | `topic`, `command_topic`, `chain_topic` | the MQTT topics |
 | `parseCommand` | `parse_command` | as `readCommand`, without remembering what was read |
+
+The order `transmitter.power.set` carries `power_w` in watts. The node applies its own maximum (`done` with `limited_to_node_maximum`) or answers `nack` with one of `POWER_REFUSALS`.
 
 `transmitter.start` switches RF on: the order says so (`switchesRfOn` / `switches_rf_on`). An order whose name is not known comes with `known` false, to be answered with `nack`. Subscribe and publish with QoS 1.
 

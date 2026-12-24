@@ -125,7 +125,24 @@ class NexuswaveClient:
         query = urlencode({name: value for name, value in asked.items() if value is not None})
         return self._request("/api/v1/emission" + ("?" + query if query else ""))
 
-    # Power timetable of a transmitter. In simulation: the server computes a level and sends nothing; RF is never switched on.
+    def emission_settings(self) -> dict[str, Any]:
+        """Whether the silences the nodes report are recorded (``silence_log``)."""
+        return self._request("/api/v1/emission/settings")
+
+    def save_emission_settings(self, silence_log: bool) -> dict[str, Any]:
+        """Switch the recording of silences on or off; administrator or technician."""
+        return self._admin("PUT", "/emission/settings", {"silence_log": silence_log})
+
+    # Power of a transmitter. With ``send`` on, the level of the timetable goes to the node; nothing here switches RF on.
+
+    def set_power(self, node_id: str, power_w: float, *, timeout_ms: int | None = None) -> dict[str, Any]:
+        """One power setpoint by hand, in watts; administrator or technician. The node applies its own maximum: follow the
+        order with ``commands``. Refused with the code ``timetable`` when the timetable of the node sends its power, and with
+        ``fault``, ``interlock`` or ``mute`` while the node is held (then only 0 W is taken)."""
+        body: dict[str, Any] = {"power_w": power_w}
+        if timeout_ms is not None:
+            body["timeout_ms"] = timeout_ms
+        return self._admin("POST", f"/nodes/{quote(node_id, safe='')}/power", body)
 
     def power_schedule(self, node_id: str) -> dict[str, Any]:
         """The timetable (``programme``), the level it asks for now (``level_w``) and the next change."""

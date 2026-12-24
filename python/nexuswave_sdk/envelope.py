@@ -13,7 +13,7 @@ SCHEMA_VERSION = "0.0.1"
 CHANNELS = (
     "state.heartbeat", "audio.source.status", "audio.processing.status", "audio.mpx.status", "rds.metadata.update",
     "node.config.apply", "node.config.result", "node.alarm.event", "node.capabilities.report", "node.health.report",
-    "node.command", "node.command.result",
+    "node.command", "node.command.result", "transmitter.status",
 )
 _NODE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 

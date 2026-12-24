@@ -1,7 +1,7 @@
 // NEXUSWAVE-SDK - the history of readings of NEXUSWAVE-SERVER, as its contract describes it.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
-export type HistoryKind = "mpx" | "source" | "processing" | "chain";
+export type HistoryKind = "mpx" | "source" | "processing" | "chain" | "transmitter";
 
 export interface HistorySeriesInfo {
   node_id: string;

@@ -66,9 +66,9 @@ class EnvelopeLimitsTest(unittest.TestCase):
     def build(self, source="a", **kwargs):
         return make_envelope("state.heartbeat", source, {}, **kwargs)
 
-    def test_every_channel_is_accepted_and_there_are_twelve(self):
-        self.assertEqual(len(CHANNELS), 12)
-        self.assertEqual(len(set(CHANNELS)), 12)
+    def test_every_channel_is_accepted_and_there_are_thirteen(self):
+        self.assertEqual(len(CHANNELS), 13)
+        self.assertEqual(len(set(CHANNELS)), 13)
         for channel in CHANNELS:
             self.assertEqual(make_envelope(channel, "a", {})["msg_type"], channel)
 

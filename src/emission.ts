@@ -20,4 +20,22 @@ export interface EmissionLog {
   available: boolean;
   simulated: boolean;
   entries: EmissionEntry[];
+  /** The silences the nodes reported, newest first. */
+  silences: Silence[];
+}
+
+export interface Silence {
+  sequence: number;
+  node_id: string;
+  start_ms: number;
+  /** Absent while the silence goes on. */
+  end_ms?: number;
+  /** `end_ms` is the last time it was known. */
+  interrupted: boolean;
+  /** True: a simulated node said it; nothing was silent. */
+  simulated: boolean;
+}
+
+export interface EmissionSettings {
+  silence_log: boolean;
 }

@@ -79,11 +79,19 @@ test("the live texts and the power timetable go as an account, the logs are read
   await client.powerSchedule("tx-1");
   await client.emission({ limit: 5 });
   await client.saveHistorySettings(2);
+  await client.emissionSettings();
+  await client.saveEmissionSettings(false);
+  await client.setPower("tx-1", 40);
+  await client.setPower("tx-1", 0, { timeoutMs: 5000 });
   assert.deepEqual(sent.map((call) => [call.method, call.path, call.authorization, call.body]), [
     ["GET", "/api/v1/nodes/rds-1/rds-live", "Bearer admin", undefined],
     ["POST", "/api/v1/nodes/rds-1/rds-live/sources/a%2Fb/value", "Bearer admin", { title: "t" }],
     ["GET", "/api/v1/nodes/tx-1/power-schedule", "Bearer read", undefined],
     ["GET", "/api/v1/emission", "Bearer read", undefined],
     ["PUT", "/api/v1/history-settings", "Bearer admin", { retention_hours: 2 }],
+    ["GET", "/api/v1/emission/settings", "Bearer read", undefined],
+    ["PUT", "/api/v1/emission/settings", "Bearer admin", { silence_log: false }],
+    ["POST", "/api/v1/nodes/tx-1/power", "Bearer admin", { power_w: 40 }],
+    ["POST", "/api/v1/nodes/tx-1/power", "Bearer admin", { power_w: 0, timeout_ms: 5000 }],
   ]);
 });

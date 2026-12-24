@@ -7,6 +7,9 @@ from nexuswave_sdk.client import NexuswaveClient, NexuswaveError
 from nexuswave_sdk.envelope import CHANNELS, SCHEMA_VERSION, make_envelope
 from nexuswave_sdk.node import (
     COMMAND_NAMES,
+    LIMITED_TO_NODE_MAXIMUM,
+    POWER_REFUSALS,
+    POWER_SET,
     Command,
     NexuswaveNode,
     chain_topic,
@@ -16,7 +19,8 @@ from nexuswave_sdk.node import (
 )
 
 __all__ = [
-    "CHANNELS", "COMMAND_NAMES", "Command", "NexuswaveClient", "NexuswaveError", "NexuswaveNode", "SCHEMA_VERSION", "chain_topic",
+    "CHANNELS", "COMMAND_NAMES", "Command", "LIMITED_TO_NODE_MAXIMUM", "NexuswaveClient", "NexuswaveError", "NexuswaveNode",
+    "POWER_REFUSALS", "POWER_SET", "SCHEMA_VERSION", "chain_topic",
     "command_topic", "make_envelope", "parse_command", "read_chain", "topic", "valid_chain_node",
 ]
 __version__ = "0.0.4"
