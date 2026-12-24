@@ -96,9 +96,9 @@ class NexuswaveClient:
     def nodes(self) -> list[dict[str, Any]]:
         return self._request("/api/v1/nodes")["nodes"]
 
-    def chain(self) -> dict[str, Any]:
+    def chain(self, meters: bool = False) -> dict[str, Any]:
         """Status of the audio chain; the nodes that do not follow the contract are left out."""
-        return read_chain(self._request("/api/v1/chain"))
+        return read_chain(self._request("/api/v1/chain" + ("?detail=meters" if meters else "")))
 
     def history(self) -> dict[str, Any]:
         """The series of readings the server keeps; ``retention_hours`` is 0 when it keeps none."""

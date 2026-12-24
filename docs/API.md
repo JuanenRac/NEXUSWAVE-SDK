@@ -7,7 +7,7 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `health` | `health` | whether the server is up; no token is sent |
 | `info` | `info` | name and version of the server |
 | `nodes` | `nodes` | known nodes |
-| `chain` | `chain` | status of the audio chain; nodes outside the contract are left out |
+| `chain` | `chain` | status of the audio chain; nodes outside the contract are left out; with `meters` it also asks for the level meters and the simulated mark of each node |
 | `events` | `events` | node lists as they change |
 | `send` | `send` | one message, with the ingest token |
 | `login`, `logout`, `me` | `login`, `logout`, `me` | session and own account |

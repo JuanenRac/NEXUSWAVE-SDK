@@ -4,7 +4,7 @@
 import { readChain, type ChainStatus } from "./chain";
 import type { HistoryData, HistoryIndex } from "./history";
 
-export { readChain, validChainNode, type ChainNode, type ChainStatus } from "./chain";
+export { readChain, validChainNode, type ChainMeters, type ChainNode, type ChainStatus, type ChannelLevel } from "./chain";
 export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySeries, HistorySeriesInfo } from "./history";
 export { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
 export * from "./node";
@@ -253,8 +253,9 @@ export class NexuswaveClient {
   }
 
   /** Status of the audio chain; the nodes that do not follow the contract are left out. */
-  async chain(): Promise<ChainStatus> {
-    return readChain(await this.request("/api/v1/chain", this.readHeaders()));
+  async chain(options: { meters?: boolean } = {}): Promise<ChainStatus> {
+    // A server older than the meters ignores the query and answers without them.
+    return readChain(await this.request(`/api/v1/chain${options.meters ? "?detail=meters" : ""}`, this.readHeaders()));
   }
 
   /** The series of readings the server keeps, one per node, kind and metric; `retention_hours` is 0 when it keeps none. */

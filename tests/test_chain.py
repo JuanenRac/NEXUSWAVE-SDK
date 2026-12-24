@@ -96,5 +96,12 @@ class ChainTest(unittest.TestCase):
             server.server_close()
 
 
+class MetersTest(unittest.TestCase):
+    def test_a_node_with_meters_and_the_simulated_mark_is_taken_as_it_is(self):
+        full = {**GOOD, "simulated": True, "meters": CASES["meters"]}
+        self.assertTrue(valid_chain_node(full))
+        self.assertEqual(read_chain({"simulated": True, "nodes": [full]})["nodes"], [full])
+
+
 if __name__ == "__main__":
     unittest.main()
