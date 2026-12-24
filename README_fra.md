@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 112 (`unittest`, `node --test`) |
+| Tests | 113 (`unittest`, `node --test`) |
 
 ## Vue d'ensemble
 
 NEXUSWAVE est une plateforme modulaire de nœuds, de sous-systèmes et d'outils pour générer, traiter, distribuer, surveiller et contrôler la radiodiffusion FM analogique. Elle travaille en MPX bande de base ; elle ne génère ni n'amplifie de RF.
 
-Des bibliothèques permettant à d'autres programmes de parler à NEXUSWAVE-SERVER par son interface documentée, en TypeScript et en Python. Elles appellent l'API et construisent les messages d'un nœud ; elles ne contiennent aucune logique serveur. Les deux clients lisent GET /api/v1/chain de façon stricte, lèvent des erreurs typées portant le code du serveur et construisent des enveloppes de message valides ; essayé contre des serveurs de substitution et, en intégration continue, contre le NEXUSWAVE-SERVER actuel avec des données simulées. Les deux peuvent envoyer le jeton de lecture à un serveur qui le demande et écouter son socket d'événements (en TypeScript, le jeton sur ce socket nécessite Node.js). Les deux ont aussi les appels des chaînes principale et de secours, qui choisissent seulement une branche. Les deux ont aussi le côté d'un nœud : ses messages, ses alarmes et l'état de sa chaîne, les ordres qu'il reçoit et leurs réponses, et les topics MQTT ; la bibliothèque n'exécute aucun ordre. Les ordres sont essayés avec un broker de substitution.
+Des bibliothèques permettant à d'autres programmes de parler à NEXUSWAVE-SERVER par son interface documentée, en TypeScript et en Python. Elles appellent l'API et construisent les messages d'un nœud ; elles ne contiennent aucune logique serveur. Les deux clients lisent GET /api/v1/chain de façon stricte, lèvent des erreurs typées portant le code du serveur et construisent des enveloppes de message valides ; essayé contre des serveurs de substitution et, en intégration continue, contre le NEXUSWAVE-SERVER actuel avec des données simulées. Les deux peuvent envoyer le jeton de lecture à un serveur qui le demande et écouter son socket d'événements (en TypeScript, le jeton sur ce socket nécessite Node.js). Les deux clients lisent aussi cet historique des mesures, pour tous les nœuds ou un seul. Les deux ont aussi les appels des chaînes principale et de secours, qui choisissent seulement une branche. Les deux ont aussi le côté d'un nœud : ses messages, ses alarmes et l'état de sa chaîne, les ordres qu'il reçoit et leurs réponses, et les topics MQTT ; la bibliothèque n'exécute aucun ordre. Les ordres sont essayés avec un broker de substitution.
 
 ## Captures d'écran
 

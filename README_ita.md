@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Test | 112 (`unittest`, `node --test`) |
+| Test | 113 (`unittest`, `node --test`) |
 
 ## Panoramica
 
 NEXUSWAVE è una piattaforma modulare di nodi, sottosistemi e strumenti per generare, elaborare, distribuire, sorvegliare e controllare la radiodiffusione FM analogica. Lavora con MPX in banda base; non genera né amplifica RF.
 
-Librerie perché altri programmi parlino con NEXUSWAVE-SERVER tramite la sua interfaccia documentata, in TypeScript e in Python. Chiamano l'API e costruiscono i messaggi di un nodo; non contengono logica del server. Entrambi i client leggono GET /api/v1/chain in modo rigoroso, sollevano errori tipizzati con il codice del server e costruiscono buste di messaggio valide; provato contro server sostitutivi e, nella CI, contro il NEXUSWAVE-SERVER attuale con dati simulati. Entrambi possono inviare il token di lettura a un server che lo richiede e ascoltare il suo socket degli eventi (in TypeScript, il token su quel socket richiede Node.js). Entrambi hanno anche le chiamate per le catene principale e di riserva, che scelgono solo un ramo. Entrambi hanno anche il lato del nodo: i suoi messaggi, gli allarmi e lo stato della catena, i comandi che riceve e le loro risposte, e i topic MQTT; la libreria non esegue alcun comando. I comandi sono provati con un broker sostitutivo.
+Librerie perché altri programmi parlino con NEXUSWAVE-SERVER tramite la sua interfaccia documentata, in TypeScript e in Python. Chiamano l'API e costruiscono i messaggi di un nodo; non contengono logica del server. Entrambi i client leggono GET /api/v1/chain in modo rigoroso, sollevano errori tipizzati con il codice del server e costruiscono buste di messaggio valide; provato contro server sostitutivi e, nella CI, contro il NEXUSWAVE-SERVER attuale con dati simulati. Entrambi possono inviare il token di lettura a un server che lo richiede e ascoltare il suo socket degli eventi (in TypeScript, il token su quel socket richiede Node.js). Entrambi i client leggono anche questo storico delle letture, di tutti i nodi o di uno. Entrambi hanno anche le chiamate per le catene principale e di riserva, che scelgono solo un ramo. Entrambi hanno anche il lato del nodo: i suoi messaggi, gli allarmi e lo stato della catena, i comandi che riceve e le loro risposte, e i topic MQTT; la libreria non esegue alcun comando. I comandi sono provati con un broker sostitutivo.
 
 ## Schermate
 
