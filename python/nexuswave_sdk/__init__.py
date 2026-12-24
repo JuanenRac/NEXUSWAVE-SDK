@@ -19,4 +19,4 @@ __all__ = [
     "CHANNELS", "COMMAND_NAMES", "Command", "NexuswaveClient", "NexuswaveError", "NexuswaveNode", "SCHEMA_VERSION", "chain_topic",
     "command_topic", "make_envelope", "parse_command", "read_chain", "topic", "valid_chain_node",
 ]
-__version__ = "0.0.3"
+__version__ = "0.0.4"
