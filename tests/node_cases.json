@@ -1,0 +1,26 @@
+{
+  "node_id": "tx-1",
+  "now_ms": 1000,
+  "command": {
+    "schema_version": "0.0.1", "msg_type": "node.command", "msg_id": "r1", "timestamp_ms": 900, "source": "nexuswave-server",
+    "destination": "tx-1", "expires_ms": 2000, "payload": {"request_id": "r1", "name": "identify", "expires_ms": 2000}
+  },
+  "refused": {
+    "another node": {"destination": "tx-2"},
+    "no destination": {"destination": null},
+    "not an order": {"msg_type": "state.heartbeat"},
+    "another schema": {"schema_version": "9.9.9"},
+    "unknown field": {"extra": 1},
+    "bad sender": {"source": "Bad Name"},
+    "no request id": {"payload": {"name": "identify", "expires_ms": 2000}},
+    "expired": {"payload": {"request_id": "r1", "name": "identify", "expires_ms": 1000}},
+    "expired envelope": {"expires_ms": 1000},
+    "arguments not an object": {"payload": {"request_id": "r1", "name": "identify", "expires_ms": 2000, "arguments": [1]}},
+    "expiry as text": {"payload": {"request_id": "r1", "name": "identify", "expires_ms": "2000"}}
+  },
+  "topics": {
+    "node.command": "nexuswave/tx-1/node/command",
+    "node.command.result": "nexuswave/tx-1/node/command/result",
+    "state.heartbeat": "nexuswave/tx-1/state/heartbeat"
+  }
+}

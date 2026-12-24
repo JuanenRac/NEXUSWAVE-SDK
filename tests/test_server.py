@@ -265,19 +265,9 @@ class ContractTest(unittest.TestCase):
             return _Answer(json.dumps({"token": "x", "nodes": [], "users": [], "simulated": False}).encode())
 
         sdk = NexuswaveClient("http://127.0.0.1:9", "ingest", admin_token="admin")
-        # A server older than these routes does not declare them: they are then left out.
-        chains = [
-            sdk.redundancy, lambda: sdk.redundancy_events("c"), lambda: sdk.select_redundancy_leg("c", "main"),
-            lambda: sdk.release_redundancy("c"), lambda: sdk.unlock_redundancy("c"),
-        ] if ("GET", "/api/v1/redundancy") in routes else []
-        automation = [
-            sdk.automation, sdk.automation_schedule, lambda: sdk.save_automation_schedule({}), sdk.automation_history,
-            lambda: sdk.override_automation("s", "p"), sdk.release_automation,
-        ] if ("GET", "/api/v1/automation") in routes else []
-        rds = [lambda: sdk.send_rds("n", "s")] if ("POST", "/api/v1/nodes/{node_id}/rds") in routes else []
         with mock.patch.object(urllib.request, "urlopen", record):
             for call in (
-                sdk.info, sdk.nodes, sdk.chain, lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
+                sdk.health, sdk.info, sdk.nodes, sdk.chain, lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
                 lambda: sdk.change_password("a", "b"), lambda: sdk.setup_two_factor("p"), lambda: sdk.confirm_two_factor("0"),
                 lambda: sdk.disable_two_factor("p"), sdk.users, lambda: sdk.create_user("n", "p", "admin"),
                 sdk.server_info, sdk.server_logs, sdk.diagnostics, sdk.restart_server,
@@ -285,7 +275,11 @@ class ContractTest(unittest.TestCase):
                 lambda: sdk.restore({}, "p"), sdk.update_status, lambda: sdk.check_update("server"),
                 lambda: sdk.upload_update("server", b"", "s"), lambda: sdk.apply_update("p", "server"),
                 lambda: sdk.rollback_update("server", "server"), lambda: sdk.renew_recovery_codes("p"), sdk.alarms,
-                lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, *rds, *chains, *automation, sdk.logout,
+                lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, lambda: sdk.send_rds("n", "s"),
+                sdk.redundancy, lambda: sdk.redundancy_events("c"), lambda: sdk.select_redundancy_leg("c", "main"),
+                lambda: sdk.release_redundancy("c"), lambda: sdk.unlock_redundancy("c"), sdk.automation, sdk.automation_schedule,
+                lambda: sdk.save_automation_schedule({}), sdk.automation_history, lambda: sdk.override_automation("s", "p"),
+                sdk.release_automation, sdk.logout,
             ):
                 try:
                     call()
@@ -298,8 +292,10 @@ class ContractTest(unittest.TestCase):
         reached = {(method, path) for method, path in routes for used, url in sent if used == method and matches(path, url)}
         unknown = [f"{used} {url}" for used, url in sent if not any(used == m and matches(p, url) for m, p in routes)]
         self.assertEqual(unknown, [], "a client call reaches a route that is not in the contract")
-        # The liveness probe and the event socket are not calls of the client.
-        missing = sorted(f"{m} {p}" for m, p in routes - reached if p != "/healthz")
+        # The event socket is not an HTTP route of the contract: docs/ROUTES.md of the server lists it apart.
+        listed = re.findall(r"^\| WebSocket \| `([^`]+)`", (Path(SERVER_DIR) / "docs" / "ROUTES.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(listed, ["/api/v1/events"], "a WebSocket of the server has no client call")
+        missing = sorted(f"{m} {p}" for m, p in routes - reached)
         self.assertEqual(missing, [], "a route of the contract has no client call")
 
 

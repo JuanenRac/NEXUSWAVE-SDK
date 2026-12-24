@@ -5,6 +5,7 @@ import { readChain, type ChainStatus } from "./chain";
 
 export { readChain, validChainNode, type ChainNode, type ChainStatus } from "./chain";
 export { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
+export * from "./node";
 
 /** The server answered with an error: the HTTP status and the error code it gave. */
 export class NexuswaveError extends Error {
@@ -234,6 +235,11 @@ export class NexuswaveClient {
       throw new NexuswaveError(response.status, code, Number.isInteger(wait) && wait > 0 ? wait : undefined);
     }
     return response.json();
+  }
+
+  /** `{ status: "ok" }` while the server is up; it never asks for a token and none is sent. */
+  async health(): Promise<{ status: string }> {
+    return (await this.request("/healthz", { redirect: "error" })) as { status: string };
   }
 
   async info(): Promise<{ name: string; version: string }> {

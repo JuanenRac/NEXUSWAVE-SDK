@@ -86,6 +86,10 @@ class NexuswaveClient:
             wait = str(error.headers.get("retry-after") if error.headers else "")
             raise NexuswaveError(error.code, code, int(wait) if wait.isdigit() and int(wait) > 0 else None) from None
 
+    def health(self) -> dict[str, str]:
+        """``{"status": "ok"}`` while the server is up; it never asks for a token and none is sent."""
+        return self._call("GET", "/healthz", None)
+
     def info(self) -> dict[str, str]:
         return self._request("/api/v1/info")
 

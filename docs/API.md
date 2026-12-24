@@ -4,6 +4,7 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 
 | TypeScript | Python | What it does |
 |---|---|---|
+| `health` | `health` | whether the server is up; no token is sent |
 | `info` | `info` | name and version of the server |
 | `nodes` | `nodes` | known nodes |
 | `chain` | `chain` | status of the audio chain; nodes outside the contract are left out |
@@ -27,4 +28,24 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `updateStatus`, `checkUpdate`, `uploadUpdate` | `update_status`, `check_update`, `upload_update` | look at and stage an update |
 | `applyUpdate`, `rollbackUpdate` | `apply_update`, `rollback_update` | install or go back, with confirmation |
 
-A refusal of the server raises `NexuswaveError` with the HTTP `status` and the error `code`, and with `retryAfterS` / `retry_after_s` when the server says how long to wait (`429`: `too_many_attempts`, `rate_limited`). The clients do not try again by themselves.\n\nThe interface is `/api/v1`; how it changes is in the versioning policy of NEXUSWAVE-API. Which roles may call each route is in its contract. `makeEnvelope` and `make_envelope` build a message of the contract; `readChain` and `read_chain` check a chain status.
+## The side of a node
+
+`NexuswaveNode` builds the messages of one node and reads its orders. It opens no connection, switches nothing on and carries out no order: the node brings its own MQTT client, or sends the messages over HTTP with `send`.
+
+| TypeScript | Python | What it does |
+|---|---|---|
+| `new NexuswaveNode(id)` | `NexuswaveNode(id)` | the node |
+| `heartbeat`, `health`, `capabilities` | the same | that it is there, how it is and what it can do |
+| `alarm` | `alarm` | raise or clear an alarm |
+| `message` | `message` | any other message of the contract |
+| `chainStatus` | `chain_status` | the status of its audio chain, published retained on `chainTopic` / `chain_topic` |
+| `readCommand` | `read_command` | an order for this node; null when it is for another, expired, malformed or already read |
+| `result` | `result` | `ack` or `nack` on receipt, then `done` or `failed` |
+| `topic`, `commandTopic`, `chainTopic` | `topic`, `command_topic`, `chain_topic` | the MQTT topics |
+| `parseCommand` | `parse_command` | as `readCommand`, without remembering what was read |
+
+`transmitter.start` switches RF on: the order says so (`switchesRfOn` / `switches_rf_on`). An order whose name is not known comes with `known` false, to be answered with `nack`. Subscribe and publish with QoS 1.
+
+A refusal of the server raises `NexuswaveError` with the HTTP `status` and the error `code`, and with `retryAfterS` / `retry_after_s` when the server says how long to wait (`429`: `too_many_attempts`, `rate_limited`). The clients do not try again by themselves.
+
+The interface is `/api/v1`; how it changes is in the versioning policy of NEXUSWAVE-API. Which roles may call each route is in its contract. `makeEnvelope` and `make_envelope` build a message of the contract; `readChain` and `read_chain` check a chain status.
