@@ -267,7 +267,7 @@ class ContractTest(unittest.TestCase):
         sdk = NexuswaveClient("http://127.0.0.1:9", "ingest", admin_token="admin")
         with mock.patch.object(urllib.request, "urlopen", record):
             for call in (
-                sdk.health, sdk.info, sdk.nodes, sdk.chain, lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
+                sdk.health, sdk.info, sdk.nodes, sdk.chain, sdk.history, lambda: sdk.node_history("n"), lambda: sdk.send({}), lambda: sdk.login("n", "p"), sdk.me,
                 lambda: sdk.change_password("a", "b"), lambda: sdk.setup_two_factor("p"), lambda: sdk.confirm_two_factor("0"),
                 lambda: sdk.disable_two_factor("p"), sdk.users, lambda: sdk.create_user("n", "p", "admin"),
                 sdk.server_info, sdk.server_logs, sdk.diagnostics, sdk.restart_server,

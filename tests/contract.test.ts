@@ -28,7 +28,7 @@ test("the client and the server have the same routes", { skip: SKIP }, async () 
   }) as typeof fetch;
   const sdk = new NexuswaveClient("http://127.0.0.1:9", "ingest", record, 5000, null, "admin");
   const calls: (() => unknown)[] = [
-    () => sdk.health(), () => sdk.info(), () => sdk.nodes(), () => sdk.chain(), () => sdk.send({}), () => sdk.login("n", "p"),
+    () => sdk.health(), () => sdk.info(), () => sdk.nodes(), () => sdk.chain(), () => sdk.history(), () => sdk.nodeHistory("n"), () => sdk.send({}), () => sdk.login("n", "p"),
     () => sdk.me(), () => sdk.changePassword("a", "b"), () => sdk.setupTwoFactor("p"), () => sdk.confirmTwoFactor("0"),
     () => sdk.disableTwoFactor("p"), () => sdk.renewRecoveryCodes("p"), () => sdk.users(), () => sdk.createUser("n", "p", "admin"),
     () => sdk.changeUser("n", { role: "admin" }), () => sdk.deleteUser("n"), () => sdk.auditLog(), () => sdk.backup("p"),

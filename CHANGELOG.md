@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Both clients read the history of readings of the server (`history`, `nodeHistory` / `node_history`); the simulated mark of each point comes with it. It needs a NEXUSWAVE-SERVER that has these routes.
 - Node side in both clients (`NexuswaveNode`): heartbeat, health, capabilities, alarms, chain status, reading the orders sent to the node and answering them, and the MQTT topics. An order that switches RF on says so, an expired or repeated order is not returned, and nothing is carried out by the library.
 - Both clients call the liveness route (`health`), so every route of the server has a call.
 - Tests against the current NEXUSWAVE-SERVER: a route without a call fails in the TypeScript client too (it already did in the Python one), a new message channel or order name fails as well, and a node of each library talks to the server over HTTP and over a stand-in MQTT broker.

@@ -2,8 +2,10 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 import { readChain, type ChainStatus } from "./chain";
+import type { HistoryData, HistoryIndex } from "./history";
 
 export { readChain, validChainNode, type ChainNode, type ChainStatus } from "./chain";
+export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySeries, HistorySeriesInfo } from "./history";
 export { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
 export * from "./node";
 
@@ -253,6 +255,25 @@ export class NexuswaveClient {
   /** Status of the audio chain; the nodes that do not follow the contract are left out. */
   async chain(): Promise<ChainStatus> {
     return readChain(await this.request("/api/v1/chain", this.readHeaders()));
+  }
+
+  /** The series of readings the server keeps, one per node, kind and metric; `retention_hours` is 0 when it keeps none. */
+  async history(): Promise<HistoryIndex> {
+    return (await this.request("/api/v1/history", this.readHeaders())) as HistoryIndex;
+  }
+
+  /**
+   * The readings of one node between two moments of the clock of the server (milliseconds since 1970; the last hour when
+   * absent), at most `maxPoints` for each series. The server answers "not_found" for a node it keeps nothing of.
+   */
+  async nodeHistory(nodeId: string, range: { fromMs?: number; toMs?: number; maxPoints?: number } = {}): Promise<HistoryData> {
+    const query = new URLSearchParams();
+    if (range.fromMs !== undefined) query.set("from_ms", String(range.fromMs));
+    if (range.toMs !== undefined) query.set("to_ms", String(range.toMs));
+    if (range.maxPoints !== undefined) query.set("max_points", String(range.maxPoints));
+    const text = query.toString();
+    const path = `/api/v1/history/${encodeURIComponent(nodeId)}${text === "" ? "" : `?${text}`}`;
+    return (await this.request(path, this.readHeaders())) as HistoryData;
   }
 
   /**
