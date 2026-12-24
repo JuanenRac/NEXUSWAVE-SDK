@@ -12,6 +12,7 @@ import { readChain, validChainNode } from "../src/chain";
 const cases = JSON.parse(readFileSync(new URL("./chain_cases.json", import.meta.url), "utf8")) as {
   valid_node: Record<string, unknown>;
   bad_patches: { name: string; set: Record<string, unknown> }[];
+  meters: Record<string, unknown>;
 };
 const good = cases.valid_node;
 
@@ -69,4 +70,10 @@ test("the client keeps the error of the server and refuses a wrong answer", asyn
   await withServer(200, { nodes: [] }, async (url) => {
     await assert.rejects(new NexuswaveClient(url).chain());
   });
+});
+
+test("a node with meters and the simulated mark is taken as it is", () => {
+  const full = { ...good, simulated: true, meters: cases.meters };
+  assert.equal(validChainNode(full), true);
+  assert.deepEqual(readChain({ simulated: true, nodes: [full] }).nodes, [full]);
 });

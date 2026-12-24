@@ -178,7 +178,8 @@ class NexuswaveNode:
         return message
 
     def chain_status(self, level_dbfs: float, clock_drift_ppm: float, *, received: int, lost: int, reordered: int,
-                     limiter_enabled: bool, limiter_active: bool, pi: str, ps: str) -> dict[str, Any]:
+                     limiter_enabled: bool, limiter_active: bool, pi: str, ps: str,
+                     simulated: bool | None = None, meters: dict[str, Any] | None = None) -> dict[str, Any]:
         """The object to publish on ``chain_topic`` (not an envelope). Raises when the server would leave it out."""
         status = {
             "node_id": self.node_id, "level_dbfs": level_dbfs, "clock_drift_ppm": clock_drift_ppm,
@@ -186,6 +187,10 @@ class NexuswaveNode:
             "peak_limiter": {"enabled": limiter_enabled, "active": limiter_active},
             "rds": {"pi": pi, "ps": ps}, "updated_ms": self._clock(),
         }
+        if simulated is not None:
+            status["simulated"] = simulated
+        if meters is not None:
+            status["meters"] = meters
         if not valid_chain_node(status) or (limiter_active and not limiter_enabled):
             raise ValueError("the chain status does not follow the contract")
         return status

@@ -3,7 +3,7 @@
 // messages with `NexuswaveClient.send`) and does the work of each order.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
-import { validChainNode, type ChainNode } from "./chain";
+import { validChainNode, type ChainMeters, type ChainNode } from "./chain";
 import { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
 
 /** The orders a server sends. `transmitter.start` switches RF on. */
@@ -90,6 +90,8 @@ export interface ChainReading {
   rtp: { received: number; lost: number; reordered: number };
   peakLimiter: { enabled: boolean; active: boolean };
   rds: { pi: string; ps: string };
+  simulated?: boolean;
+  meters?: ChainMeters;
 }
 
 /** Builds the messages of one node. Send each to `topic(node.nodeId, message.msg_type)` or with the HTTP client. */
@@ -170,6 +172,8 @@ export class NexuswaveNode {
       peak_limiter: { ...reading.peakLimiter },
       rds: { ...reading.rds },
       updated_ms: this.clock(),
+      ...(reading.simulated === undefined ? {} : { simulated: reading.simulated }),
+      ...(reading.meters === undefined ? {} : { meters: reading.meters }),
     };
     if (!validChainNode(status) || (status.peak_limiter.active && !status.peak_limiter.enabled)) {
       throw new Error("the chain status does not follow the contract");

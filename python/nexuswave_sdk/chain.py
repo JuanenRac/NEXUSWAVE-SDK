@@ -25,9 +25,43 @@ def _only(value: Any, keys: set[str]) -> bool:
     return isinstance(value, dict) and set(value) == keys
 
 
+def _has(value: Any, required: set[str], optional: set[str]) -> bool:
+    return isinstance(value, dict) and required <= set(value) <= required | optional
+
+
+def _dbfs(value: Any) -> bool:
+    return _number(value) and -120 <= value <= 0
+
+
+def _channel(value: Any) -> bool:
+    return _only(value, {"peak_dbfs", "rms_dbfs"}) and _dbfs(value["peak_dbfs"]) and _dbfs(value["rms_dbfs"])
+
+
+def _valid_meters(meters: Any) -> bool:
+    if not _has(meters, {"window_ms"}, {"input", "mpx"}):
+        return False
+    if not (_counter(meters["window_ms"]) and 1 <= meters["window_ms"] <= 60_000):
+        return False
+    if "input" in meters:
+        read = meters["input"]
+        if not (_only(read, {"left", "right", "silence", "clipped_samples"}) and _channel(read["left"])
+                and _channel(read["right"]) and isinstance(read["silence"], bool) and _counter(read["clipped_samples"])):
+            return False
+    if "mpx" in meters:
+        mpx = meters["mpx"]
+        if not _has(mpx, set(), {"deviation_khz", "pilot_percent", "rds_percent", "clipped_samples"}):
+            return False
+        return all(_counter(value) if key == "clipped_samples" else _number(value) and value >= 0 for key, value in mpx.items())
+    return True
+
+
 def valid_chain_node(node: Any) -> bool:
     """True when the node has exactly the fields of the contract and every value is in range."""
-    if not _only(node, _NODE_KEYS):
+    if not _has(node, _NODE_KEYS, {"simulated", "meters"}):
+        return False
+    if "simulated" in node and not isinstance(node["simulated"], bool):
+        return False
+    if "meters" in node and not _valid_meters(node["meters"]):
         return False
     rtp, limiter, rds = node["rtp"], node["peak_limiter"], node["rds"]
     return (

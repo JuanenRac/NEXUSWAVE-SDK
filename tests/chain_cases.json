@@ -8,7 +8,16 @@
     "rds": {"pi": "C0DE", "ps": "NEXUS"},
     "updated_ms": 1700000000000
   },
+  "meters": {
+    "window_ms": 500,
+    "input": {"left": {"peak_dbfs": -6, "rms_dbfs": -15.5}, "right": {"peak_dbfs": -120, "rms_dbfs": -120}, "silence": false, "clipped_samples": 0},
+    "mpx": {"deviation_khz": 41.2, "pilot_percent": 9}
+  },
   "bad_patches": [
+    {"name": "simulated as text", "set": {"simulated": "yes"}},
+    {"name": "meters without window", "set": {"meters": {}}},
+    {"name": "meter above full scale", "set": {"meters": {"window_ms": 500, "input": {"left": {"peak_dbfs": 1, "rms_dbfs": -3}, "right": {"peak_dbfs": -3, "rms_dbfs": -9}, "silence": false, "clipped_samples": 0}}}},
+    {"name": "negative pilot", "set": {"meters": {"window_ms": 500, "mpx": {"pilot_percent": -1}}}},
     {"name": "extra field", "set": {"extra": 1}},
     {"name": "bad node id", "set": {"node_id": "Bad Node"}},
     {"name": "level above full scale", "set": {"level_dbfs": 0.5}},
