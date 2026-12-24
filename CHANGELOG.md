@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.4] - Meters, history, node side and RDS clients
+
 - Level meters of the chain in both clients: `chain({ meters: true })` / `chain(meters=True)` asks for them, the strict reading accepts the optional `simulated` and `meters` of a node, and the node side can publish them. A NEXUSWAVE-SERVER without them answers as before.
 - Both clients read the history of readings of the server (`history`, `nodeHistory` / `node_history`); the simulated mark of each point comes with it. It needs a NEXUSWAVE-SERVER that has these routes.
 - Node side in both clients (`NexuswaveNode`): heartbeat, health, capabilities, alarms, chain status, reading the orders sent to the node and answering them, and the MQTT topics. An order that switches RF on says so, an expired or repeated order is not returned, and nothing is carried out by the library.
