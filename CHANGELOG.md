@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Both clients read and change how long the server keeps its readings (`historySettings`, `saveHistorySettings` / `history_settings`, `save_history_settings`).
+- Both clients read the emission log (`emission`).
+- Both clients read and replace the power timetable of a transmitter (`powerSchedule`, `savePowerSchedule` / `power_schedule`, `save_power_schedule`); the server computes it in simulation and sends nothing.
+- Both clients handle the live texts of the RDS of a node: the programme, its preview, trying a source and bringing a text to a webhook source (`rdsLive`, `saveRdsLive`, `previewRdsLive`, `testRdsSource`, `pushRdsSourceValue` / `rds_live`, `save_rds_live`, `preview_rds_live`, `test_rds_source`, `push_rds_source_value`).
+
 ## [0.0.4] - Meters, history, node side and RDS clients
 
 - Level meters of the chain in both clients: `chain({ meters: true })` / `chain(meters=True)` asks for them, the strict reading accepts the optional `simulated` and `meters` of a node, and the node side can publish them. A NEXUSWAVE-SERVER without them answers as before.

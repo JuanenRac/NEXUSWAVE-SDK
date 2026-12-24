@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 113 (`unittest`, `node --test`) |
+| Tests | 118 (`unittest`, `node --test`) |
 
 ## Überblick
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Bibliotheken, mit denen andere Programme über die dokumentierte Schnittstelle mit NEXUSWAVE-SERVER sprechen, in TypeScript und Python. Sie rufen die API auf und erzeugen die Nachrichten eines Knotens; sie enthalten keine Serverlogik. Beide Clients lesen GET /api/v1/chain streng, lösen typisierte Fehler mit dem Servercode aus und erzeugen gültige Nachrichtenumschläge; gegen Ersatzserver und in der CI gegen den aktuellen NEXUSWAVE-SERVER mit simulierten Daten erprobt. Beide können das Lese-Token an einen Server senden, der eines verlangt, und seinen Ereignis-Socket mitlesen (in TypeScript braucht das Token auf diesem Socket Node.js). Beide Clients lesen außerdem diesen Messwertverlauf, für alle Knoten oder einen. Beide haben auch die Aufrufe für die Haupt- und Reservekette, die nur einen Zweig wählen. Beide haben auch die Seite eines Knotens: seine Nachrichten, Alarme und den Kettenzustand, die an ihn gesendeten Befehle und deren Antworten sowie die MQTT-Topics; die Bibliothek führt keinen Befehl aus. Die Befehle sind mit einem Ersatz-Broker erprobt.
+Bibliotheken, mit denen andere Programme über die dokumentierte Schnittstelle mit NEXUSWAVE-SERVER sprechen, in TypeScript und Python. Sie rufen die API auf und erzeugen die Nachrichten eines Knotens; sie enthalten keine Serverlogik. Beide Clients lesen GET /api/v1/chain streng, lösen typisierte Fehler mit dem Servercode aus und erzeugen gültige Nachrichtenumschläge; gegen Ersatzserver und in der CI gegen den aktuellen NEXUSWAVE-SERVER mit simulierten Daten erprobt. Beide können das Lese-Token an einen Server senden, der eines verlangt, und seinen Ereignis-Socket mitlesen (in TypeScript braucht das Token auf diesem Socket Node.js). Beide Clients lesen außerdem diesen Messwertverlauf, für alle Knoten oder einen. Beide legen außerdem fest, wie lange er aufbewahrt wird, lesen das Sendeprotokoll und stellen den Leistungszeitplan eines Senders (nur Simulation) und die laufenden RDS-Texte eines Knotens ein. Beide haben auch die Aufrufe für die Haupt- und Reservekette, die nur einen Zweig wählen. Beide haben auch die Seite eines Knotens: seine Nachrichten, Alarme und den Kettenzustand, die an ihn gesendeten Befehle und deren Antworten sowie die MQTT-Topics; die Bibliothek führt keinen Befehl aus. Die Befehle sind mit einem Ersatz-Broker erprobt.
 
 ## Bildschirmfotos
 

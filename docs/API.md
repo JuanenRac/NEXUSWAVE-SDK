@@ -18,6 +18,11 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `auditLog` | `audit` | who did what |
 | `backup`, `restore` | `backup`, `restore` | encrypted backup; restoring needs confirmation |
 | `history`, `nodeHistory` | `history`, `node_history` | the readings the server keeps of each node, over time |
+| `historySettings`, `saveHistorySettings` | `history_settings`, `save_history_settings` | how long the readings are kept, within what the disk and the memory allow |
+| `emission` | `emission` | which source and profile were selected on air, period by period |
+| `powerSchedule`, `savePowerSchedule` | `power_schedule`, `save_power_schedule` | power timetable of a transmitter; simulation only, nothing is sent and RF is never switched on; off until `enabled` |
+| `rdsLive`, `saveRdsLive`, `previewRdsLive` | `rds_live`, `save_rds_live`, `preview_rds_live` | live texts of the RDS of a node: names and RadioTexts in turn, sources and timetable; off until `enabled` |
+| `testRdsSource`, `pushRdsSourceValue` | `test_rds_source`, `push_rds_source_value` | try a source of live texts, and bring a text to a webhook source |
 | `alarms`, `acknowledgeAlarm` | `alarms`, `acknowledge_alarm` | alarms of the nodes and saying that one was seen |
 | `sendCommand`, `commands` | `send_command`, `commands` | orders to nodes and how they ended; the one that switches RF on needs `confirm` |
 | `sendRds` | `send_rds` | the RDS settings of a station to an RDS node; they appear in `commands` as `rds.apply` |

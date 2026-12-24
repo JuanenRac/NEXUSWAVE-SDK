@@ -43,3 +43,16 @@ export interface HistoryData {
   step_ms: number;
   series: HistorySeries[];
 }
+
+/** How long the server keeps the readings (0 hours: none) and the most it can, limited by what `limited_by` names. */
+export interface HistorySettings {
+  retention_hours: number;
+  default_hours: number;
+  max_hours: number;
+  limited_by: "ceiling" | "disk" | "memory";
+  step_s: number;
+  used_bytes: number;
+  bytes_per_hour: number;
+  disk_free_bytes: number | null;
+  kept: boolean;
+}
