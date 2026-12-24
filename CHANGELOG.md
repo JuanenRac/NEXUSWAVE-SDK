@@ -13,6 +13,7 @@
 - Python and TypeScript clients send the RDS settings of a station to an RDS node (`sendRds`, `send_rds`); `rds.apply` is a new name in the list of orders. It needs a NEXUSWAVE-SERVER that has this route.
 
 - Documented in both clients: the server refuses the order `restart` to an operator account (`403 forbidden`); administrators and technicians restart equipment. The server also limits each address to 300 requests a minute by default (`429 rate_limited`).
+- README (eight languages): both clients read the history of readings; the number of automated tests.
 
 ## [0.0.3] - Clients for accounts, alarms, chains and the server panel
 - Python and TypeScript clients cover the audio automation: what is selected now, the schedule and its replacement, the history, the manual override and its release. These calls only select a source and a profile and never switch RF on. They need a NEXUSWAVE-SERVER that has these routes.

@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 112 (`unittest`, `node --test`) |
+| Tests | 113 (`unittest`, `node --test`) |
 
 ## Overview
 
 NEXUSWAVE is a modular platform of nodes, subsystems and tools to generate, process, distribute, monitor and control analog FM broadcast. It works with MPX baseband; it does not generate or amplify RF.
 
-Libraries so that other programs can talk to NEXUSWAVE-SERVER through its documented interface, in TypeScript and in Python. They call the API and build the messages of a node; they contain no server logic. Both clients read GET /api/v1/chain strictly, raise typed errors that carry the server code and build valid message envelopes; tried against stand-in servers and, in CI, against the current NEXUSWAVE-SERVER with simulated data. Both can send the read token of a server that asks for one and can listen to its event socket (in TypeScript, the token on that socket needs Node.js). Both also have the calls for the main and backup chains, which only select a leg. Both also have the side of a node: its messages, alarms and chain status, the orders sent to it and their answers, and the MQTT topics; the library carries out no order. The orders are tried with a stand-in broker.
+Libraries so that other programs can talk to NEXUSWAVE-SERVER through its documented interface, in TypeScript and in Python. They call the API and build the messages of a node; they contain no server logic. Both clients read GET /api/v1/chain strictly, raise typed errors that carry the server code and build valid message envelopes; tried against stand-in servers and, in CI, against the current NEXUSWAVE-SERVER with simulated data. Both can send the read token of a server that asks for one and can listen to its event socket (in TypeScript, the token on that socket needs Node.js). Both clients also read that history of readings, for all the nodes or one. Both also have the calls for the main and backup chains, which only select a leg. Both also have the side of a node: its messages, alarms and chain status, the orders sent to it and their answers, and the MQTT topics; the library carries out no order. The orders are tried with a stand-in broker.
 
 ## Screenshots
 
