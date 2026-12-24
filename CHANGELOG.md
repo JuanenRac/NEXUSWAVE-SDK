@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- README (eight languages): the sections on what the repository does today and the number of automated tests are up to date.
+- CI: GitHub Actions builds and tests only this repository, on pushes to `main` and on pull requests; the run against the current NEXUSWAVE-SERVER is made on a development machine.
 - Both clients read and change how long the server keeps its readings (`historySettings`, `saveHistorySettings` / `history_settings`, `save_history_settings`).
 - Both clients read the emission log (`emission`).
 - Both clients read and replace the power timetable of a transmitter (`powerSchedule`, `savePowerSchedule` / `power_schedule`, `save_power_schedule`); the server computes it in simulation and sends nothing.
