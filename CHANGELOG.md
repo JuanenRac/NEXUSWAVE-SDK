@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Node side in both clients (`NexuswaveNode`): heartbeat, health, capabilities, alarms, chain status, reading the orders sent to the node and answering them, and the MQTT topics. An order that switches RF on says so, an expired or repeated order is not returned, and nothing is carried out by the library.
+- Both clients call the liveness route (`health`), so every route of the server has a call.
+- Tests against the current NEXUSWAVE-SERVER: a route without a call fails in the TypeScript client too (it already did in the Python one), a new message channel or order name fails as well, and a node of each library talks to the server over HTTP and over a stand-in MQTT broker.
 - CodeQL workflow: newer pinned version of the CodeQL action.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
 - README (eight languages): the quick facts give the number of automated tests. The list of repositories includes NEXUSWAVE-IOS.
