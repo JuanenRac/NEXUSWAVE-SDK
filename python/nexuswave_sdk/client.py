@@ -111,6 +111,58 @@ class NexuswaveClient:
         query = urlencode({name: value for name, value in asked.items() if value is not None})
         return self._request("/api/v1/history/" + quote(node_id, safe="") + ("?" + query if query else ""))
 
+    def history_settings(self) -> dict[str, Any]:
+        """How long the readings are kept and how long they can be kept."""
+        return self._request("/api/v1/history-settings")
+
+    def save_history_settings(self, retention_hours: int) -> dict[str, Any]:
+        """Administrator or technician. Fewer hours drop the older readings; more than ``max_hours`` is refused (``rejected``)."""
+        return self._admin("PUT", "/history-settings", {"retention_hours": retention_hours})
+
+    def emission(self, from_ms: int | None = None, to_ms: int | None = None, limit: int | None = None) -> dict[str, Any]:
+        """What was selected on air, period by period (``entries``)."""
+        asked = {"from_ms": from_ms, "to_ms": to_ms, "limit": limit}
+        query = urlencode({name: value for name, value in asked.items() if value is not None})
+        return self._request("/api/v1/emission" + ("?" + query if query else ""))
+
+    # Power timetable of a transmitter. In simulation: the server computes a level and sends nothing; RF is never switched on.
+
+    def power_schedule(self, node_id: str) -> dict[str, Any]:
+        """The timetable (``programme``), the level it asks for now (``level_w``) and the next change."""
+        return self._request(f"/api/v1/nodes/{quote(node_id, safe='')}/power-schedule")
+
+    def save_power_schedule(self, node_id: str, schedule: dict[str, Any]) -> dict[str, Any]:
+        """Replace the whole timetable; administrator or technician."""
+        return self._admin("PUT", f"/nodes/{quote(node_id, safe='')}/power-schedule", schedule)
+
+    # Live texts of the RDS of a node. Signed in or with the administrator token: the addresses of the sources are part of them.
+
+    def rds_live(self, node_id: str) -> dict[str, Any]:
+        """The programme of a node and what it gives now; administrator, technician or operator."""
+        return self._admin("GET", f"/nodes/{quote(node_id, safe='')}/rds-live")
+
+    def save_rds_live(self, node_id: str, programme: dict[str, Any]) -> dict[str, Any]:
+        """Replace the whole programme; administrator or technician."""
+        return self._admin("PUT", f"/nodes/{quote(node_id, safe='')}/rds-live", programme)
+
+    def preview_rds_live(self, programme: dict[str, Any], at_ms: int) -> dict[str, Any]:
+        """What the programme would give at another moment, without saving it or sending it; administrator or technician."""
+        return self._admin("POST", "/rds-live/preview", {"programme": programme, "at_ms": at_ms})
+
+    def test_rds_source(self, source: dict[str, Any], settings: str | None = None) -> dict[str, Any]:
+        """Read a source once; administrator or technician. ``ok`` false comes with ``error``."""
+        body: dict[str, Any] = {"source": source}
+        if settings is not None:
+            body["settings"] = settings
+        return self._admin("POST", "/rds-sources/test", body, timeout=max(self.timeout, 30.0))
+
+    def push_rds_source_value(self, node_id: str, source_id: str, *, artist: str | None = None, title: str | None = None,
+                              text: str | None = None) -> None:
+        """Bring a text to a ``webhook`` source; administrator, technician or operator."""
+        values = {"artist": artist, "title": title, "text": text}
+        body = {name: value for name, value in values.items() if value is not None}
+        self._admin("POST", f"/nodes/{quote(node_id, safe='')}/rds-live/sources/{quote(source_id, safe='')}/value", body)
+
     def events(self, idle_timeout: float | None = None) -> Iterator[list[dict[str, Any]]]:
         """Node lists of the event socket, one for each message, until the server closes it.
 

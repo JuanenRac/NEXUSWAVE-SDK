@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { CHANNELS, COMMAND_NAMES, NexuswaveClient, type AutomationSchedule } from "../src/index";
+import { CHANNELS, COMMAND_NAMES, NexuswaveClient, type AutomationSchedule, type PowerSchedule, type RdsProgramme, type RdsSource } from "../src/index";
 
 const SERVER_DIR = process.env.NEXUSWAVE_SERVER_DIR ?? "";
 const SKIP = SERVER_DIR === "" ? "NEXUSWAVE_SERVER_DIR is not set; the contract test is skipped" : false;
@@ -37,7 +37,10 @@ test("the client and the server have the same routes", { skip: SKIP }, async () 
     () => sdk.commands(), () => sdk.redundancy(), () => sdk.redundancyEvents("c"), () => sdk.selectRedundancyLeg("c", "main"),
     () => sdk.releaseRedundancy("c"), () => sdk.unlockRedundancy("c"), () => sdk.automation(), () => sdk.automationSchedule(),
     () => sdk.saveAutomationSchedule({} as AutomationSchedule), () => sdk.automationHistory(), () => sdk.overrideAutomation("s", "p"),
-    () => sdk.releaseAutomation(), () => sdk.updateStatus(), () => sdk.checkUpdate("server"),
+    () => sdk.releaseAutomation(), () => sdk.historySettings(), () => sdk.saveHistorySettings(1), () => sdk.emission(),
+    () => sdk.powerSchedule("n"), () => sdk.savePowerSchedule("n", {} as PowerSchedule), () => sdk.rdsLive("n"),
+    () => sdk.saveRdsLive("n", {} as RdsProgramme), () => sdk.previewRdsLive({} as RdsProgramme, 0),
+    () => sdk.testRdsSource({} as RdsSource), () => sdk.pushRdsSourceValue("n", "s", { text: "t" }), () => sdk.updateStatus(), () => sdk.checkUpdate("server"),
     () => sdk.uploadUpdate("server", new Uint8Array(1), "s"), () => sdk.applyUpdate("p", "server"),
     () => sdk.rollbackUpdate("server", "server"), () => sdk.logout(),
   ];

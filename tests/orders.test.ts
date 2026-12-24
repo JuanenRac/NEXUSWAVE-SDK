@@ -71,3 +71,19 @@ test("the RDS settings go as they are to the route of the node, as an account", 
     ["POST", "/api/v1/nodes/rds-1/rds", "Bearer admin", { settings: "x", timeout_ms: 5000 }],
   ]);
 });
+
+test("the live texts and the power timetable go as an account, the logs are read like the nodes", async () => {
+  const { sent, client } = standIn();
+  await client.rdsLive("rds-1");
+  await client.pushRdsSourceValue("rds-1", "a/b", { title: "t" });
+  await client.powerSchedule("tx-1");
+  await client.emission({ limit: 5 });
+  await client.saveHistorySettings(2);
+  assert.deepEqual(sent.map((call) => [call.method, call.path, call.authorization, call.body]), [
+    ["GET", "/api/v1/nodes/rds-1/rds-live", "Bearer admin", undefined],
+    ["POST", "/api/v1/nodes/rds-1/rds-live/sources/a%2Fb/value", "Bearer admin", { title: "t" }],
+    ["GET", "/api/v1/nodes/tx-1/power-schedule", "Bearer read", undefined],
+    ["GET", "/api/v1/emission", "Bearer read", undefined],
+    ["PUT", "/api/v1/history-settings", "Bearer admin", { retention_hours: 2 }],
+  ]);
+});

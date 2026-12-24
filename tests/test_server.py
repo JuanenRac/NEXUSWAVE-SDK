@@ -212,6 +212,33 @@ class ServerTest(unittest.TestCase):
         for kind in ("schedule_saved", "override_set", "override_released"):
             self.assertIn(kind, kinds)
 
+    def test_history_settings_emission_and_the_power_timetable(self) -> None:
+        admin = self.admin()
+        settings = admin.history_settings()
+        hours = min(2, settings["max_hours"])
+        self.assertEqual(admin.save_history_settings(hours)["retention_hours"], hours)
+        self.refused("rejected", lambda: admin.save_history_settings(100_000))
+        self.assertTrue(admin.emission(limit=5)["available"])
+
+        before = admin.power_schedule("tx-1")
+        self.assertEqual((before["simulated"], before["programme"]["enabled"]), (True, False))
+        schedule = {"enabled": True, "max_w": 100, "default_w": 40, "ramp_s": 0, "slots": [], "override": None}
+        saved = admin.save_power_schedule("tx-1", schedule)
+        self.assertEqual((saved["level_w"], saved["reason"]), (40, "default"))
+        self.refused("rejected", lambda: admin.save_power_schedule("tx-1", {**schedule, "default_w": 500}))
+
+    def test_the_live_texts_of_the_rds(self) -> None:
+        admin = self.admin()
+        programme = admin.rds_live("rds-1")["programme"]
+        self.assertFalse(programme["enabled"])
+        source = {"id": "hook", "enabled": True, "type": "webhook", "priority": 1, "refresh_s": 30, "max_age_s": 600, "blocked": []}
+        programme["sources"] = [source]
+        self.assertEqual(admin.save_rds_live("rds-1", programme)["programme"]["sources"][0]["id"], "hook")
+        admin.push_rds_source_value("rds-1", "hook", artist="An artist", title="A title")
+        self.refused("not_found", lambda: admin.push_rds_source_value("rds-1", "none", text="t"))
+        self.assertIn("settings", admin.preview_rds_live(programme, int(time.time() * 1000)))
+        self.assertIn("ok", admin.test_rds_source(source))
+
     def test_updates_from_github_and_by_package_against_the_simulated_machine(self) -> None:
         admin = self.admin()
         self.assertTrue(admin.update_status()["enabled"])
@@ -279,7 +306,10 @@ class ContractTest(unittest.TestCase):
                 sdk.redundancy, lambda: sdk.redundancy_events("c"), lambda: sdk.select_redundancy_leg("c", "main"),
                 lambda: sdk.release_redundancy("c"), lambda: sdk.unlock_redundancy("c"), sdk.automation, sdk.automation_schedule,
                 lambda: sdk.save_automation_schedule({}), sdk.automation_history, lambda: sdk.override_automation("s", "p"),
-                sdk.release_automation, sdk.logout,
+                sdk.release_automation, sdk.history_settings, lambda: sdk.save_history_settings(1), sdk.emission,
+                lambda: sdk.power_schedule("n"), lambda: sdk.save_power_schedule("n", {}), lambda: sdk.rds_live("n"),
+                lambda: sdk.save_rds_live("n", {}), lambda: sdk.preview_rds_live({}, 0), lambda: sdk.test_rds_source({}),
+                lambda: sdk.push_rds_source_value("n", "s", text="t"), sdk.logout,
             ):
                 try:
                     call()

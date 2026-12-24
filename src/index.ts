@@ -2,10 +2,19 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 import { readChain, type ChainStatus } from "./chain";
-import type { HistoryData, HistoryIndex } from "./history";
+import type { EmissionLog } from "./emission";
+import type { HistoryData, HistoryIndex, HistorySettings } from "./history";
+import type { PowerSchedule, PowerStatus } from "./power";
+import type { RdsLive, RdsPreview, RdsProgramme, RdsSource, RdsSourceTestResult, RdsSourceValue } from "./rds";
 
 export { readChain, validChainNode, type ChainMeters, type ChainNode, type ChainStatus, type ChannelLevel } from "./chain";
-export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySeries, HistorySeriesInfo } from "./history";
+export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySeries, HistorySeriesInfo, HistorySettings } from "./history";
+export type { EmissionEntry, EmissionLog } from "./emission";
+export type { PowerSchedule, PowerSlot, PowerStatus } from "./power";
+export type {
+  RdsInterrupt, RdsLive, RdsNameFrame, RdsPart, RdsPreview, RdsProgramme, RdsRotation, RdsSlot, RdsSource, RdsSourceStatus,
+  RdsSourceTestResult, RdsSourceValue,
+} from "./rds";
 export { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
 export * from "./node";
 
@@ -275,6 +284,66 @@ export class NexuswaveClient {
     const text = query.toString();
     const path = `/api/v1/history/${encodeURIComponent(nodeId)}${text === "" ? "" : `?${text}`}`;
     return (await this.request(path, this.readHeaders())) as HistoryData;
+  }
+
+  /** How long the readings are kept and how long they can be kept. */
+  async historySettings(): Promise<HistorySettings> {
+    return (await this.request("/api/v1/history-settings", this.readHeaders())) as HistorySettings;
+  }
+
+  /** Administrator or technician. Fewer hours drop the older readings; more than `max_hours` is refused ("rejected"). */
+  saveHistorySettings(retentionHours: number): Promise<HistorySettings> {
+    return this.admin("/history-settings", { method: "PUT", body: { retention_hours: retentionHours } }) as Promise<HistorySettings>;
+  }
+
+  /** What was selected on air, period by period. */
+  async emission(range: { fromMs?: number; toMs?: number; limit?: number } = {}): Promise<EmissionLog> {
+    const query = new URLSearchParams();
+    if (range.fromMs !== undefined) query.set("from_ms", String(range.fromMs));
+    if (range.toMs !== undefined) query.set("to_ms", String(range.toMs));
+    if (range.limit !== undefined) query.set("limit", String(range.limit));
+    const text = query.toString();
+    return (await this.request(`/api/v1/emission${text === "" ? "" : `?${text}`}`, this.readHeaders())) as EmissionLog;
+  }
+
+  // Power timetable of a transmitter. In simulation: the server computes a level and sends nothing; RF is never switched on.
+
+  async powerSchedule(nodeId: string): Promise<PowerStatus> {
+    return (await this.request(`/api/v1/nodes/${encodeURIComponent(nodeId)}/power-schedule`, this.readHeaders())) as PowerStatus;
+  }
+
+  /** Replace the whole timetable; administrator or technician. */
+  savePowerSchedule(nodeId: string, schedule: PowerSchedule): Promise<PowerStatus> {
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/power-schedule`, { method: "PUT", body: schedule }) as Promise<PowerStatus>;
+  }
+
+  // Live texts of the RDS of a node. Signed in or with the administrator token: the addresses of the sources are part of them.
+
+  /** The programme of a node and what it gives now; administrator, technician or operator. */
+  rdsLive(nodeId: string): Promise<RdsLive> {
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/rds-live`) as Promise<RdsLive>;
+  }
+
+  /** Replace the whole programme; administrator or technician. */
+  saveRdsLive(nodeId: string, programme: RdsProgramme): Promise<RdsLive> {
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/rds-live`, { method: "PUT", body: programme }) as Promise<RdsLive>;
+  }
+
+  /** What the programme would give at another moment, without saving it or sending it; administrator or technician. */
+  previewRdsLive(programme: RdsProgramme, atMs: number): Promise<RdsPreview> {
+    return this.admin("/rds-live/preview", { method: "POST", body: { programme, at_ms: atMs } }) as Promise<RdsPreview>;
+  }
+
+  /** Read a source once; administrator or technician. */
+  testRdsSource(source: RdsSource, settings?: string): Promise<RdsSourceTestResult> {
+    const body = { source, ...(settings === undefined ? {} : { settings }) };
+    return this.admin("/rds-sources/test", { method: "POST", body, timeoutMs: 30_000 }) as Promise<RdsSourceTestResult>;
+  }
+
+  /** Bring a text to a `webhook` source; administrator, technician or operator. */
+  async pushRdsSourceValue(nodeId: string, sourceId: string, value: RdsSourceValue): Promise<void> {
+    const path = `/nodes/${encodeURIComponent(nodeId)}/rds-live/sources/${encodeURIComponent(sourceId)}/value`;
+    await this.admin(path, { method: "POST", body: value });
   }
 
   /**

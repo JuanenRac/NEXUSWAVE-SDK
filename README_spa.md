@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Pruebas | 113 (`unittest`, `node --test`) |
+| Pruebas | 118 (`unittest`, `node --test`) |
 
 ## Resumen
 
 NEXUSWAVE es una plataforma modular de nodos, subsistemas y herramientas para generar, procesar, distribuir, supervisar y controlar radiodifusión FM analógica. Trabaja con MPX en banda base; no genera ni amplifica RF.
 
-Librerías para que otros programas hablen con NEXUSWAVE-SERVER por su interfaz documentada, en TypeScript y en Python. Llaman al API y construyen los mensajes de un nodo; no contienen lógica de servidor. Ambos clientes leen GET /api/v1/chain de forma estricta, lanzan errores tipados con el código del servidor y construyen envolventes de mensaje válidas; probado contra servidores de pruebas y, en la integración continua, contra el NEXUSWAVE-SERVER actual con datos simulados. Ambos pueden enviar el token de lectura a un servidor que lo pida y escuchar su socket de eventos (en TypeScript, el token en ese socket requiere Node.js). Los dos clientes leen además ese histórico de lecturas, de todos los nodos o de uno. Los dos tienen además las llamadas de las cadenas principal y de reserva, que solo eligen una rama. Los dos tienen también la parte del nodo: sus mensajes, alarmas y estado de la cadena, las órdenes que se le envían y sus respuestas, y los topics MQTT; la librería no ejecuta ninguna orden. Las órdenes se prueban con un broker de pruebas.
+Librerías para que otros programas hablen con NEXUSWAVE-SERVER por su interfaz documentada, en TypeScript y en Python. Llaman al API y construyen los mensajes de un nodo; no contienen lógica de servidor. Ambos clientes leen GET /api/v1/chain de forma estricta, lanzan errores tipados con el código del servidor y construyen envolventes de mensaje válidas; probado contra servidores de pruebas y, en la integración continua, contra el NEXUSWAVE-SERVER actual con datos simulados. Ambos pueden enviar el token de lectura a un servidor que lo pida y escuchar su socket de eventos (en TypeScript, el token en ese socket requiere Node.js). Los dos clientes leen además ese histórico de lecturas, de todos los nodos o de uno. Los dos eligen además cuánto se conserva, leen el registro de emisión y configuran el horario de potencia de un transmisor (solo simulación) y los textos en directo del RDS de un nodo. Los dos tienen además las llamadas de las cadenas principal y de reserva, que solo eligen una rama. Los dos tienen también la parte del nodo: sus mensajes, alarmas y estado de la cadena, las órdenes que se le envían y sus respuestas, y los topics MQTT; la librería no ejecuta ninguna orden. Las órdenes se prueban con un broker de pruebas.
 
 ## Capturas de pantalla
 
