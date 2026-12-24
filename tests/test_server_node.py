@@ -24,7 +24,16 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from broker import Broker
 
-from nexuswave_sdk import NexuswaveClient, NexuswaveNode, chain_topic, command_topic, topic
+from nexuswave_sdk import (
+    LIMITED_TO_NODE_MAXIMUM,
+    POWER_SET,
+    NexuswaveClient,
+    NexuswaveError,
+    NexuswaveNode,
+    chain_topic,
+    command_topic,
+    topic,
+)
 
 SERVER_DIR = os.environ.get("NEXUSWAVE_SERVER_DIR", "")
 
@@ -91,6 +100,26 @@ class NodeAgainstServerTest(unittest.TestCase):
             for result, state in (("ack", "acknowledged"), ("done", "done")):
                 self.publish(self.node.result(command, result))
                 self.until(lambda: self.client.commands()[0]["status"] == state)
+
+    def test_a_power_setpoint_and_the_report_of_the_transmitter(self) -> None:
+        self.client.send(self.node.heartbeat())
+        sent = self.client.set_power("tx-sim", 40)
+        _where, data = self.broker.published.get(timeout=10)
+        command = self.node.read_command(data)
+        self.assertEqual((command.name, command.known, command.switches_rf_on), (POWER_SET, True, False))
+        self.assertEqual((command.request_id, command.arguments), (sent["request_id"], {"power_w": 40}))
+        self.publish(self.node.result(command, "done", LIMITED_TO_NODE_MAXIMUM))
+        self.until(lambda: self.client.commands()[0].get("reason") == LIMITED_TO_NODE_MAXIMUM)
+        self.publish(self.node.transmitter_status(
+            {"forward_power_w": 30, "power_setpoint_w": 30, "power_max_w": 30, "interlock_open": 1}, simulated=True))
+        self.until(lambda: self.client.power_schedule("tx-sim")["node"] is not None)
+        report = self.client.power_schedule("tx-sim")["node"]
+        self.assertEqual((report["simulated"], report["max_w"], report["interlock_open"]), (True, 30, True))
+        with self.assertRaises(NexuswaveError) as caught:
+            self.client.set_power("tx-sim", 10)
+        self.assertEqual(caught.exception.code, "interlock")
+        self.assertFalse(self.client.save_emission_settings(False)["silence_log"])
+        self.assertFalse(self.client.emission_settings()["silence_log"])
 
 
 if __name__ == "__main__":

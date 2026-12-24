@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Both clients send one power setpoint to the node of a transmitter (`setPower` / `set_power`) and read and switch the silence log (`emissionSettings`, `saveEmissionSettings` / `emission_settings`, `save_emission_settings`). The power timetable takes `mute` and `send`, and its answer carries what holds the level, the report of the node and the last order. It needs a NEXUSWAVE-SERVER that has these routes; nothing here switches RF on.
+- Node side in both clients: the `transmitter.status` message (`transmitterStatus` / `transmitter_status`), the order `transmitter.power.set` with the reasons a node answers with, and the history kind `transmitter`.
 - README (eight languages): the sections on what the repository does today and the number of automated tests are up to date.
 - CI: GitHub Actions builds and tests only this repository, on pushes to `main` and on pull requests; the run against the current NEXUSWAVE-SERVER is made on a development machine.
 - Both clients read and change how long the server keeps its readings (`historySettings`, `saveHistorySettings` / `history_settings`, `save_history_settings`).

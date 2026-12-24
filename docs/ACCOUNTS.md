@@ -11,6 +11,7 @@
 | `restart_server` | `restartServer` | administrator |
 | `send_command` with `identify`, `transmitter.start` or `transmitter.stop` | `sendCommand` | administrator, technician or operator |
 | `send_command` with `restart` | `sendCommand` | administrator or technician |
+| `set_power`, `save_power_schedule`, `save_emission_settings` | `setPower`, `savePowerSchedule`, `saveEmissionSettings` | administrator or technician |
 | `backup`, `restore` | `backup`, `restore` | administrator |
 | `upload_update`, `apply_update`, `rollback_update` | `uploadUpdate`, `applyUpdate`, `rollbackUpdate` | administrator |
 

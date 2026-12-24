@@ -51,9 +51,9 @@ test("sending needs a token and sends the bearer header and the message as it is
   assert.deepEqual(seen, { url: `${base}/api/v1/messages`, method: "POST", authorization: "Bearer secret-token", body: JSON.stringify(message) });
 });
 
-test("every channel is accepted and there are twelve", () => {
-  assert.equal(CHANNELS.length, 12);
-  assert.equal(new Set(CHANNELS).size, 12);
+test("every channel is accepted and there are thirteen", () => {
+  assert.equal(CHANNELS.length, 13);
+  assert.equal(new Set(CHANNELS).size, 13);
   for (const channel of CHANNELS) assert.equal(makeEnvelope(channel, "a", {}).msg_type, channel);
   assert.equal(SCHEMA_VERSION, "0.0.1");
 });

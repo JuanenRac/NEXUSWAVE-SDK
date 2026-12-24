@@ -7,7 +7,13 @@ import { validChainNode, type ChainMeters, type ChainNode } from "./chain";
 import { CHANNELS, SCHEMA_VERSION, makeEnvelope, type Envelope } from "./envelope";
 
 /** The orders a server sends. `transmitter.start` switches RF on. */
-export const COMMAND_NAMES = ["identify", "restart", "transmitter.start", "transmitter.stop", "rds.apply"] as const;
+export const COMMAND_NAMES = ["identify", "restart", "transmitter.start", "transmitter.stop", "rds.apply", "transmitter.power.set"] as const;
+/** One power setpoint, `arguments.power_w` in watts. It never switches RF on. */
+export const POWER_SET = "transmitter.power.set";
+/** The reason of a `done` when the node's own maximum won. */
+export const LIMITED_TO_NODE_MAXIMUM = "limited_to_node_maximum";
+/** The reasons of a node for a `nack` of `transmitter.power.set`. */
+export const POWER_REFUSALS = ["power_control_off", "no_node_maximum", "no_transmitter_adapter", "invalid_power", "fault", "interlock_open", "muted"] as const;
 export const RF_ON_COMMANDS: readonly string[] = ["transmitter.start"];
 export const RESULTS = ["ack", "nack", "done", "failed"] as const;
 /** The largest message the server takes. */
@@ -140,6 +146,17 @@ export class NexuswaveNode {
       ...(options.text === undefined ? {} : { message: options.text }),
       ...(options.about === undefined ? {} : { node_id: checkNodeId(options.about) }),
     });
+  }
+
+  /**
+   * The report of the node of a transmitter: figures such as `forward_power_w`, `frequency_mhz`, `power_setpoint_w` and
+   * `power_max_w`, and `fault_active`, `interlock_open` and `muted` as 0 or 1. Say `simulated` true when nothing was measured.
+   */
+  transmitterStatus(metrics: Record<string, number>, simulated?: boolean): NodeMessage {
+    if (!isObject(metrics) || !Object.values(metrics).every((value) => typeof value === "number" && Number.isFinite(value))) {
+      throw new Error("the metrics are names with finite numbers");
+    }
+    return this.message("transmitter.status", { node_id: this.nodeId, metrics: { ...metrics }, ...(simulated === undefined ? {} : { simulated }) });
   }
 
   /** As `parseCommand`; an order delivered twice is only returned once. */

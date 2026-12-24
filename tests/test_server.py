@@ -307,6 +307,7 @@ class ContractTest(unittest.TestCase):
                 lambda: sdk.release_redundancy("c"), lambda: sdk.unlock_redundancy("c"), sdk.automation, sdk.automation_schedule,
                 lambda: sdk.save_automation_schedule({}), sdk.automation_history, lambda: sdk.override_automation("s", "p"),
                 sdk.release_automation, sdk.history_settings, lambda: sdk.save_history_settings(1), sdk.emission,
+                sdk.emission_settings, lambda: sdk.save_emission_settings(True), lambda: sdk.set_power("n", 1),
                 lambda: sdk.power_schedule("n"), lambda: sdk.save_power_schedule("n", {}), lambda: sdk.rds_live("n"),
                 lambda: sdk.save_rds_live("n", {}), lambda: sdk.preview_rds_live({}, 0), lambda: sdk.test_rds_source({}),
                 lambda: sdk.push_rds_source_value("n", "s", text="t"), sdk.logout,

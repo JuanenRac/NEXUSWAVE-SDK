@@ -10,7 +10,7 @@ import { createServer, type AddressInfo, type Socket } from "node:net";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { NexuswaveClient, NexuswaveNode, chainTopic, commandTopic, topic, type NodeMessage } from "../src/index";
+import { NexuswaveClient, NexuswaveNode, chainTopic, commandTopic, topic, type NodeMessage, NexuswaveError, POWER_SET, LIMITED_TO_NODE_MAXIMUM } from "../src/index";
 
 const SERVER_DIR = process.env.NEXUSWAVE_SERVER_DIR ? resolve(process.env.NEXUSWAVE_SERVER_DIR) : "";
 const SKIP = SERVER_DIR === "" ? "NEXUSWAVE_SERVER_DIR is not set; the test against a real server is skipped" : false;
@@ -149,4 +149,19 @@ test("a node of the SDK and the server: messages, chain status and an order", { 
   assert.equal(command?.name, "rds.apply");
   publish(node.result(command!, "done"));
   await until(async () => (await client.commands())[0].status === "done");
+
+  const power = await client.setPower(node.nodeId, 40);
+  await until(() => link.published.length === 2);
+  const order = node.readCommand(link.published[1].payload)!;
+  assert.deepEqual([order.requestId, order.name, order.known, order.switchesRfOn, order.arguments],
+    [power.request_id, POWER_SET, true, false, { power_w: 40 }]);
+  publish(node.result(order, "done", LIMITED_TO_NODE_MAXIMUM));
+  await until(async () => (await client.commands())[0].reason === LIMITED_TO_NODE_MAXIMUM);
+  publish(node.transmitterStatus({ forward_power_w: 30, power_max_w: 30, interlock_open: 1 }, true));
+  await until(async () => (await client.powerSchedule(node.nodeId)).node !== null);
+  const report = (await client.powerSchedule(node.nodeId)).node!;
+  assert.deepEqual([report.simulated, report.max_w, report.interlock_open], [true, 30, true]);
+  await assert.rejects(client.setPower(node.nodeId, 10), (error: unknown) => error instanceof NexuswaveError && error.code === "interlock");
+  assert.equal((await client.saveEmissionSettings(false)).silence_log, false);
+  assert.equal((await client.emissionSettings()).silence_log, false);
 });

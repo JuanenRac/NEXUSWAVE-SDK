@@ -20,15 +20,46 @@ export interface PowerSchedule {
   ramp_s: number;
   slots: PowerSlot[];
   override: { power_w: number; until_ms: number } | null;
+  /** The operator holds the transmitter at 0 W. False when left out. */
+  mute?: boolean;
+  /** Send the level to the node as `transmitter.power.set`. False when left out. */
+  send?: boolean;
 }
 
-/** `simulated` is true while no node reports its power or takes an order for it: nothing is sent to a transmitter. */
+/** What comes before the timetable and holds the level at 0. */
+export type PowerHold = "fault" | "interlock" | "mute";
+export type PowerReason = "override" | "slot" | "default" | PowerHold;
+
+/** The last `transmitter.status` of the node; `stale` when it is old. */
+export interface PowerNodeReport {
+  reported_ms: number;
+  stale: boolean;
+  simulated: boolean;
+  power_w: number | null;
+  setpoint_w: number | null;
+  max_w: number | null;
+  fault: boolean;
+  interlock_open: boolean;
+  muted: boolean;
+}
+
+/** The last power order sent by the timetable. */
+export interface PowerOrder {
+  power_w: number;
+  sent_ms: number;
+  status: "sent" | "acknowledged" | "done" | "rejected" | "failed" | "timed_out" | null;
+  reason?: string;
+}
+
+/** `simulated` is false only when the last report of the node is of measured values. */
 export interface PowerStatus {
   programme: PowerSchedule;
   level_w: number | null;
-  reason: "override" | "slot" | "default" | null;
+  reason: PowerReason | null;
   next: { at_ms: number; power_w: number } | null;
   clock_ok: boolean;
   simulated: boolean;
-  changes: { at_ms: number; power_w: number }[];
+  node: PowerNodeReport | null;
+  order: PowerOrder | null;
+  changes: { at_ms: number; power_w: number; reason: PowerReason }[];
 }
