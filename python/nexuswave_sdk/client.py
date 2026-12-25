@@ -319,16 +319,52 @@ class NexuswaveClient:
             body["timeout_ms"] = timeout_ms
         return self._admin("POST", f"/nodes/{quote(node_id, safe='')}/commands", body)
 
-    def send_rds(self, node_id: str, settings: str, *, timeout_ms: int | None = None) -> dict[str, Any]:
+    def send_rds(self, node_id: str, settings: str, *, confirm: bool = False, timeout_ms: int | None = None) -> dict[str, Any]:
         """Send the RDS settings of a station to an RDS node; administrator, technician or operator.
 
         ``settings`` is the text of the RDS editor (``nexuswave-rds=1`` and ``key=value`` lines). The node checks it:
-        follow the order with ``commands``.
+        follow the order with ``commands``. Settings that start an emergency alarm or test need ``confirm=True``.
         """
         body: dict[str, Any] = {"settings": settings}
+        if confirm:
+            body["confirm"] = True
         if timeout_ms is not None:
             body["timeout_ms"] = timeout_ms
         return self._admin("POST", f"/nodes/{quote(node_id, safe='')}/rds", body)
+
+    # Traffic messages and emergency warnings of RDS, off from the factory; no receiver has been tried.
+
+    def rds_alerts(self) -> dict[str, Any]:
+        """The server switches of both (``tmc``, ``ews``) and the warnings that are on (``active``)."""
+        return self._request("/api/v1/rds-alerts")
+
+    def save_rds_alerts(self, *, tmc: bool | None = None, ews: bool | None = None) -> dict[str, Any]:
+        """Switch the sending of traffic messages or of warnings on or off; administrator."""
+        body = {name: value for name, value in (("tmc", tmc), ("ews", ews)) if value is not None}
+        return self._admin("PUT", "/rds-alerts", body)
+
+    def end_rds_warning(self, node_id: str) -> dict[str, Any]:
+        """End the alarm or test that is on at a node; administrator, technician or operator."""
+        return self._admin("POST", f"/nodes/{quote(node_id, safe='')}/rds-warning/end")
+
+    # Pairing a phone by QR and discovery on the local network, off from the factory.
+
+    def pairing_settings(self) -> dict[str, Any]:
+        """The switches and the certificate fingerprint; administrator or technician."""
+        return self._admin("GET", "/pairing-settings")
+
+    def save_pairing_settings(self, *, pairing: bool | None = None, discovery: bool | None = None) -> dict[str, Any]:
+        """Switch pairing or discovery on or off; administrator."""
+        body = {name: value for name, value in (("pairing", pairing), ("discovery", discovery)) if value is not None}
+        return self._admin("PUT", "/pairing-settings", body)
+
+    def pairing_code(self, origin: str | None = None) -> dict[str, Any]:
+        """A code of one use and five minutes for a QR; administrator."""
+        return self._admin("POST", "/pairing/code", {} if origin is None else {"origin": origin})
+
+    def pairing_facts(self, code: str) -> dict[str, Any]:
+        """What a code opens, once; no session is sent."""
+        return self._call("GET", f"/api/v1/pairing/{quote(code, safe='')}", None)
 
     def commands(self) -> list[dict[str, Any]]:
         """The orders sent, newest first, with how each one ended."""

@@ -1,6 +1,8 @@
 // NEXUSWAVE-SDK - the emission log of NEXUSWAVE-SERVER: which source and profile were selected, and when.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
+import type { RdsWarning } from "./warnings";
+
 export interface EmissionEntry {
   sequence: number;
   start_ms: number;
@@ -22,6 +24,8 @@ export interface EmissionLog {
   entries: EmissionEntry[];
   /** The silences the nodes reported, newest first. */
   silences: Silence[];
+  /** Emergency alarms and tests of RDS, newest first; absent in a server from before them. */
+  warnings?: RdsWarning[];
 }
 
 export interface Silence {

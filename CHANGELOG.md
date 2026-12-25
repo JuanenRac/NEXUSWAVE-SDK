@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Both clients read and change the switches of traffic messages and emergency warnings of RDS (`rdsAlerts`, `saveRdsAlerts`, `endRdsWarning` / `rds_alerts`, `save_rds_alerts`, `end_rds_warning`); `sendRds` / `send_rds` take `confirm` for an alarm or a test, which the client never adds by itself, and the emission log carries the `warnings`. It needs a NEXUSWAVE-SERVER that has these routes; no receiver has been tried.
+- Both clients have the calls for pairing a phone by QR and for the discovery switch (`pairingSettings`, `savePairingSettings`, `pairingCode`, `pairingFacts` and their Python names).
+
 ## [0.0.5] - Meters, history, node side and RDS clients
 
 - Power types follow the server contract: the report of a node gives `frequency_mhz` and `power_control`, and a power limited to the maximum of the node is told in `limited` (timetable status and answer of `setPower`).

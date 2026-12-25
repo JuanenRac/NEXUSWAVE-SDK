@@ -34,6 +34,8 @@ test("the client and the server have the same routes", { skip: SKIP }, async () 
     () => sdk.changeUser("n", { role: "admin" }), () => sdk.deleteUser("n"), () => sdk.auditLog(), () => sdk.backup("p"),
     () => sdk.restore({}, "p"), () => sdk.serverInfo(), () => sdk.serverLogs(), () => sdk.diagnostics(), () => sdk.restartServer(),
     () => sdk.alarms(), () => sdk.acknowledgeAlarm("n", "c"), () => sdk.sendCommand("n", "identify"), () => sdk.sendRds("n", "s"),
+    () => sdk.rdsAlerts(), () => sdk.saveRdsAlerts({ ews: true }), () => sdk.endRdsWarning("n"),
+    () => sdk.pairingSettings(), () => sdk.savePairingSettings({ pairing: true }), () => sdk.pairingCode(), () => sdk.pairingFacts("c"),
     () => sdk.commands(), () => sdk.redundancy(), () => sdk.redundancyEvents("c"), () => sdk.selectRedundancyLeg("c", "main"),
     () => sdk.releaseRedundancy("c"), () => sdk.unlockRedundancy("c"), () => sdk.automation(), () => sdk.automationSchedule(),
     () => sdk.saveAutomationSchedule({} as AutomationSchedule), () => sdk.automationHistory(), () => sdk.overrideAutomation("s", "p"),

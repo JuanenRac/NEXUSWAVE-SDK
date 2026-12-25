@@ -3,6 +3,8 @@
 
 import { readChain, type ChainStatus } from "./chain";
 import type { EmissionLog, EmissionSettings } from "./emission";
+import type { PairingCode, PairingFacts, PairingSettings, PairingSwitches } from "./pairing";
+import type { RdsAlerts, RdsAlertSwitches } from "./warnings";
 import type { HistoryData, HistoryIndex, HistorySettings } from "./history";
 import type { PowerLimited, PowerSchedule, PowerStatus } from "./power";
 import type { RdsLive, RdsPreview, RdsProgramme, RdsSource, RdsSourceTestResult, RdsSourceValue } from "./rds";
@@ -10,6 +12,8 @@ import type { RdsLive, RdsPreview, RdsProgramme, RdsSource, RdsSourceTestResult,
 export { readChain, validChainNode, type ChainMeters, type ChainNode, type ChainStatus, type ChannelLevel } from "./chain";
 export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySeries, HistorySeriesInfo, HistorySettings } from "./history";
 export type { EmissionEntry, EmissionLog, EmissionSettings, Silence } from "./emission";
+export type { PairingCode, PairingFacts, PairingSettings, PairingSwitches } from "./pairing";
+export type { RdsAlerts, RdsAlertSwitches, RdsWarning } from "./warnings";
 export type { PowerHold, PowerLimited, PowerNodeReport, PowerOrder, PowerReason, PowerSchedule, PowerSlot, PowerStatus } from "./power";
 export type {
   RdsInterrupt, RdsLive, RdsNameFrame, RdsPart, RdsPreview, RdsProgramme, RdsRotation, RdsSlot, RdsSource, RdsSourceStatus,
@@ -559,10 +563,54 @@ export class NexuswaveClient {
   /**
    * Send the RDS settings of a station to an RDS node; administrator, technician or operator. `settings` is the text of
    * the RDS editor (`nexuswave-rds=1` and `key=value` lines). The node checks it: follow the order with `commands`.
+   * Settings that start an emergency alarm or test need `confirm: true`, which the client never adds by itself.
    */
-  sendRds(nodeId: string, settings: string, options: { timeoutMs?: number } = {}): Promise<CommandState> {
-    const body = { settings, ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }) };
+  sendRds(nodeId: string, settings: string, options: { confirm?: boolean; timeoutMs?: number } = {}): Promise<CommandState> {
+    const body = {
+      settings,
+      ...(options.confirm === true ? { confirm: true } : {}),
+      ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }),
+    };
     return this.admin(`/nodes/${encodeURIComponent(nodeId)}/rds`, { method: "POST", body }) as Promise<CommandState>;
+  }
+
+  // Traffic messages and emergency warnings of RDS, off from the factory; no receiver has been tried.
+
+  /** The server switches of both and the warnings that are on. Read like the node list. */
+  async rdsAlerts(): Promise<RdsAlerts> {
+    return (await this.request("/api/v1/rds-alerts", this.readHeaders())) as RdsAlerts;
+  }
+
+  /** Switch the sending of traffic messages or of warnings on or off; administrator. */
+  saveRdsAlerts(switches: RdsAlertSwitches): Promise<RdsAlerts> {
+    return this.admin("/rds-alerts", { method: "PUT", body: switches }) as Promise<RdsAlerts>;
+  }
+
+  /** End the alarm or test that is on at a node; administrator, technician or operator. */
+  endRdsWarning(nodeId: string): Promise<CommandState> {
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/rds-warning/end`, { method: "POST" }) as Promise<CommandState>;
+  }
+
+  // Pairing a phone by QR and discovery on the local network, off from the factory.
+
+  /** The switches and the certificate fingerprint; administrator or technician. */
+  pairingSettings(): Promise<PairingSettings> {
+    return this.admin("/pairing-settings") as Promise<PairingSettings>;
+  }
+
+  /** Switch pairing or discovery on or off; administrator. */
+  savePairingSettings(switches: PairingSwitches): Promise<PairingSettings> {
+    return this.admin("/pairing-settings", { method: "PUT", body: switches }) as Promise<PairingSettings>;
+  }
+
+  /** A code of one use and five minutes for a QR; administrator. */
+  pairingCode(origin?: string): Promise<PairingCode> {
+    return this.admin("/pairing/code", { method: "POST", body: origin === undefined ? {} : { origin } }) as Promise<PairingCode>;
+  }
+
+  /** What a code opens, once; no session is sent. */
+  pairingFacts(code: string): Promise<PairingFacts> {
+    return this.call(`/pairing/${encodeURIComponent(code)}`, {}) as Promise<PairingFacts>;
   }
 
   /** The orders sent, newest first, with how each one ended. */
