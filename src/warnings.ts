@@ -5,6 +5,8 @@
 export interface RdsAlertSwitches {
   tmc?: boolean;
   ews?: boolean;
+  /** An operator may start an alarm or a test too; off from the factory. */
+  operator_start?: boolean;
 }
 
 export interface RdsWarning {
@@ -28,6 +30,7 @@ export interface RdsWarning {
 export interface RdsAlerts {
   tmc: boolean;
   ews: boolean;
+  operator_start: boolean;
   kept: boolean;
   /** The warnings that are on, newest first. */
   active: RdsWarning[];

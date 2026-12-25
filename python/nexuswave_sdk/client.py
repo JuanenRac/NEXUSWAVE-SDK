@@ -338,9 +338,12 @@ class NexuswaveClient:
         """The server switches of both (``tmc``, ``ews``) and the warnings that are on (``active``)."""
         return self._request("/api/v1/rds-alerts")
 
-    def save_rds_alerts(self, *, tmc: bool | None = None, ews: bool | None = None) -> dict[str, Any]:
+    def save_rds_alerts(
+        self, *, tmc: bool | None = None, ews: bool | None = None, operator_start: bool | None = None
+    ) -> dict[str, Any]:
         """Switch the sending of traffic messages or of warnings on or off; administrator."""
-        body = {name: value for name, value in (("tmc", tmc), ("ews", ews)) if value is not None}
+        values = (("tmc", tmc), ("ews", ews), ("operator_start", operator_start))
+        body = {name: value for name, value in values if value is not None}
         return self._admin("PUT", "/rds-alerts", body)
 
     def end_rds_warning(self, node_id: str) -> dict[str, Any]:
