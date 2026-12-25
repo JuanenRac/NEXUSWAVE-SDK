@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "ecosystem": "NEXUSWAVE",
   "name": "NEXUSWAVE-SDK",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "role": "Client libraries of the API",
   "stack": "TypeScript and Python",
   "technologies": [
@@ -15,7 +15,7 @@
   "hardware_bound": false,
   "family": "Foundation",
   "parent": null,
-  "native_version": "0.0.5",
+  "native_version": "0.0.6",
   "build": "npm run typecheck && npm test && npm run build",
   "notes": "TypeScript and Python clients of the server API: audio chain, read token, event socket and main and backup chains. Tried only against a stand-in server. Nothing has been tried on real hardware."
 }

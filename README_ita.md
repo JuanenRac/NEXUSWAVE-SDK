@@ -25,13 +25,13 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**A che punto è:** versione 0.0.5. Finora ci sono i primi pezzi della catena audio, provati solo con test automatici e in simulazione; le altre funzioni descritte sotto sono previste. Nulla è stato provato su hardware reale.
+**A che punto è:** versione 0.0.6. Finora ci sono i primi pezzi della catena audio, provati solo con test automatici e in simulazione; le altre funzioni descritte sotto sono previste. Nulla è stato provato su hardware reale.
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE è una piattaforma modulare di nodi, sottosistemi e strumenti per generare, elaborare, distribuire, sorvegliare e controllare la radiodiffusione FM analogica. Lavora con MPX in banda base; non genera né amplifica RF.
 
-Librerie perché altri programmi parlino con NEXUSWAVE-SERVER tramite la sua interfaccia documentata, in TypeScript e in Python. Chiamano l'API e costruiscono i messaggi di un nodo; non contengono logica del server. Entrambi i client leggono GET /api/v1/chain in modo rigoroso, sollevano errori tipizzati con il codice del server e costruiscono buste di messaggio valide; provato contro server sostitutivi e, su un computer di sviluppo, contro il NEXUSWAVE-SERVER attuale con dati simulati. Entrambi possono inviare il token di lettura a un server che lo richiede e ascoltare il suo socket degli eventi (in TypeScript, il token su quel socket richiede Node.js). Entrambi i client leggono anche questo storico delle letture, di tutti i nodi o di uno. Entrambi scelgono anche per quanto tempo conservarlo, leggono il registro di emissione e impostano l'orario di potenza di un trasmettitore, gli inviano un valore di potenza (provato solo con dati simulati), attivano o disattivano il registro dei silenzi e i testi in diretta dell'RDS di un nodo. Entrambi hanno anche le chiamate per le catene principale e di riserva, che scelgono solo un ramo. Entrambi hanno anche il lato del nodo: i suoi messaggi, gli allarmi e lo stato della catena, i comandi che riceve e le loro risposte, e i topic MQTT; la libreria non esegue alcun comando. I comandi sono provati con un broker sostitutivo.
+Librerie perché altri programmi parlino con NEXUSWAVE-SERVER tramite la sua interfaccia documentata, in TypeScript e in Python. Chiamano l'API e costruiscono i messaggi di un nodo; non contengono logica del server. Entrambi i client leggono GET /api/v1/chain in modo rigoroso, sollevano errori tipizzati con il codice del server e costruiscono buste di messaggio valide; provato contro server sostitutivi e, su un computer di sviluppo, contro il NEXUSWAVE-SERVER attuale con dati simulati. Entrambi possono inviare il token di lettura a un server che lo richiede e ascoltare il suo socket degli eventi (in TypeScript, il token su quel socket richiede Node.js). Entrambi i client leggono anche questo storico delle letture, di tutti i nodi o di uno. Entrambi scelgono anche per quanto tempo conservarlo, leggono il registro di emissione e impostano l'orario di potenza di un trasmettitore, gli inviano un valore di potenza (provato solo con dati simulati), attivano o disattivano il registro dei silenzi e i testi in diretta dell'RDS di un nodo. Entrambi hanno anche le chiamate per le catene principale e di riserva, che scelgono solo un ramo. Entrambi hanno anche il lato del nodo: i suoi messaggi, gli allarmi e lo stato della catena, i comandi che riceve e le loro risposte, e i topic MQTT; la libreria non esegue alcun comando. I comandi sono provati con un broker sostitutivo. Entrambi i client coprono anche i messaggi sul traffico e gli avvisi di emergenza dell'RDS (interruttori, conferma, termine di un avviso, gli avvisi del registro di emissione) e le rotte di abbinamento e rilevamento; nessun ricevitore è stato provato.
 
 ## Schermate
 

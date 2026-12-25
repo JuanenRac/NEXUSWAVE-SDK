@@ -25,13 +25,13 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Ponto da situação:** versão 0.0.5. Por agora, existem as primeiras peças da cadeia de áudio, experimentadas apenas com testes automáticos e em simulação; as restantes funções descritas abaixo estão previstas. Nada foi experimentado em hardware real.
+**Ponto da situação:** versão 0.0.6. Por agora, existem as primeiras peças da cadeia de áudio, experimentadas apenas com testes automáticos e em simulação; as restantes funções descritas abaixo estão previstas. Nada foi experimentado em hardware real.
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 
 O NEXUSWAVE é uma plataforma modular de nós, subsistemas e ferramentas para gerar, processar, distribuir, supervisionar e controlar a radiodifusão FM analógica. Trabalha com MPX em banda base; não gera nem amplifica RF.
 
-Bibliotecas para que outros programas falem com o NEXUSWAVE-SERVER pela sua interface documentada, em TypeScript e em Python. Chamam a API e constroem as mensagens de um nó; não contêm lógica de servidor. Ambos os clientes leem GET /api/v1/chain de forma estrita, geram erros tipados com o código do servidor e constroem envelopes de mensagem válidos; experimentado contra servidores de substituição e, numa máquina de desenvolvimento, contra o NEXUSWAVE-SERVER atual com dados simulados. Ambos podem enviar o token de leitura a um servidor que o peça e ouvir o seu socket de eventos (em TypeScript, o token nesse socket precisa de Node.js). Os dois clientes leem também esse histórico de leituras, de todos os nós ou de um. Ambos escolhem também durante quanto tempo é guardado, leem o registo de emissão e configuram o horário de potência de um emissor, enviam-lhe um valor de potência (experimentado apenas com dados simulados), ligam ou desligam o registo de silêncios e os textos em direto do RDS de um nó. Ambos têm ainda as chamadas das cadeias principal e de reserva, que apenas escolhem um ramo. Ambos têm ainda o lado do nó: as suas mensagens, alarmes e estado da cadeia, as ordens que recebe e as respetivas respostas, e os tópicos MQTT; a biblioteca não executa nenhuma ordem. As ordens são experimentadas com um broker de substituição.
+Bibliotecas para que outros programas falem com o NEXUSWAVE-SERVER pela sua interface documentada, em TypeScript e em Python. Chamam a API e constroem as mensagens de um nó; não contêm lógica de servidor. Ambos os clientes leem GET /api/v1/chain de forma estrita, geram erros tipados com o código do servidor e constroem envelopes de mensagem válidos; experimentado contra servidores de substituição e, numa máquina de desenvolvimento, contra o NEXUSWAVE-SERVER atual com dados simulados. Ambos podem enviar o token de leitura a um servidor que o peça e ouvir o seu socket de eventos (em TypeScript, o token nesse socket precisa de Node.js). Os dois clientes leem também esse histórico de leituras, de todos os nós ou de um. Ambos escolhem também durante quanto tempo é guardado, leem o registo de emissão e configuram o horário de potência de um emissor, enviam-lhe um valor de potência (experimentado apenas com dados simulados), ligam ou desligam o registo de silêncios e os textos em direto do RDS de um nó. Ambos têm ainda as chamadas das cadeias principal e de reserva, que apenas escolhem um ramo. Ambos têm ainda o lado do nó: as suas mensagens, alarmes e estado da cadeia, as ordens que recebe e as respetivas respostas, e os tópicos MQTT; a biblioteca não executa nenhuma ordem. As ordens são experimentadas com um broker de substituição. Os dois clientes cobrem também as mensagens de trânsito e avisos de emergência do RDS (interruptores, confirmação, terminar um aviso, os avisos do registo de emissão) e as rotas de emparelhamento e descoberta; nenhum recetor foi experimentado.
 
 ## Capturas de ecrã
 

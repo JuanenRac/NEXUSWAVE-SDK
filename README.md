@@ -25,13 +25,13 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Where it stands:** version 0.0.5. So far there are the first pieces of the audio chain, tried only with automated tests and in simulation; the rest of the features below are planned. Nothing has been tried on real hardware.
+**Where it stands:** version 0.0.6. So far there are the first pieces of the audio chain, tried only with automated tests and in simulation; the rest of the features below are planned. Nothing has been tried on real hardware.
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE is a modular platform of nodes, subsystems and tools to generate, process, distribute, monitor and control analog FM broadcast. It works with MPX baseband; it does not generate or amplify RF.
 
-Libraries so that other programs can talk to NEXUSWAVE-SERVER through its documented interface, in TypeScript and in Python. They call the API and build the messages of a node; they contain no server logic. Both clients read GET /api/v1/chain strictly, raise typed errors that carry the server code and build valid message envelopes; tried against stand-in servers and, on a development machine, against the current NEXUSWAVE-SERVER with simulated data. Both can send the read token of a server that asks for one and can listen to its event socket (in TypeScript, the token on that socket needs Node.js). Both clients also read that history of readings, for all the nodes or one. Both also choose how long it is kept, read the emission log, set the power timetable of a transmitter and send it a power setpoint (tried with simulated data only), switch the silence log and the live texts of the RDS of a node. Both also have the calls for the main and backup chains, which only select a leg. Both also have the side of a node: its messages, alarms and chain status, the orders sent to it and their answers, and the MQTT topics; the library carries out no order. The orders are tried with a stand-in broker.
+Libraries so that other programs can talk to NEXUSWAVE-SERVER through its documented interface, in TypeScript and in Python. They call the API and build the messages of a node; they contain no server logic. Both clients read GET /api/v1/chain strictly, raise typed errors that carry the server code and build valid message envelopes; tried against stand-in servers and, on a development machine, against the current NEXUSWAVE-SERVER with simulated data. Both can send the read token of a server that asks for one and can listen to its event socket (in TypeScript, the token on that socket needs Node.js). Both clients also read that history of readings, for all the nodes or one. Both also choose how long it is kept, read the emission log, set the power timetable of a transmitter and send it a power setpoint (tried with simulated data only), switch the silence log and the live texts of the RDS of a node. Both also have the calls for the main and backup chains, which only select a leg. Both also have the side of a node: its messages, alarms and chain status, the orders sent to it and their answers, and the MQTT topics; the library carries out no order. The orders are tried with a stand-in broker. Both clients also cover the traffic messages and emergency warnings of RDS (switches, confirmation, ending a warning, the warnings of the emission log) and the routes of pairing and discovery; no receiver has been tried.
 
 ## Screenshots
 

@@ -25,13 +25,13 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Stand:** Version 0.0.5. Bisher gibt es die ersten Teile der Audiokette, nur mit automatischen Tests und in der Simulation erprobt; die übrigen unten beschriebenen Funktionen sind geplant. Nichts wurde auf echter Hardware erprobt.
+**Stand:** Version 0.0.6. Bisher gibt es die ersten Teile der Audiokette, nur mit automatischen Tests und in der Simulation erprobt; die übrigen unten beschriebenen Funktionen sind geplant. Nichts wurde auf echter Hardware erprobt.
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Bibliotheken, mit denen andere Programme über die dokumentierte Schnittstelle mit NEXUSWAVE-SERVER sprechen, in TypeScript und Python. Sie rufen die API auf und erzeugen die Nachrichten eines Knotens; sie enthalten keine Serverlogik. Beide Clients lesen GET /api/v1/chain streng, lösen typisierte Fehler mit dem Servercode aus und erzeugen gültige Nachrichtenumschläge; gegen Ersatzserver und auf einem Entwicklungsrechner gegen den aktuellen NEXUSWAVE-SERVER mit simulierten Daten erprobt. Beide können das Lese-Token an einen Server senden, der eines verlangt, und seinen Ereignis-Socket mitlesen (in TypeScript braucht das Token auf diesem Socket Node.js). Beide Clients lesen außerdem diesen Messwertverlauf, für alle Knoten oder einen. Beide legen außerdem fest, wie lange er aufbewahrt wird, lesen das Sendeprotokoll und stellen den Leistungszeitplan eines Senders ein, senden ihm einen Leistungssollwert (nur mit simulierten Daten erprobt), schalten das Stilleprotokoll und die laufenden RDS-Texte eines Knotens ein. Beide haben auch die Aufrufe für die Haupt- und Reservekette, die nur einen Zweig wählen. Beide haben auch die Seite eines Knotens: seine Nachrichten, Alarme und den Kettenzustand, die an ihn gesendeten Befehle und deren Antworten sowie die MQTT-Topics; die Bibliothek führt keinen Befehl aus. Die Befehle sind mit einem Ersatz-Broker erprobt.
+Bibliotheken, mit denen andere Programme über die dokumentierte Schnittstelle mit NEXUSWAVE-SERVER sprechen, in TypeScript und Python. Sie rufen die API auf und erzeugen die Nachrichten eines Knotens; sie enthalten keine Serverlogik. Beide Clients lesen GET /api/v1/chain streng, lösen typisierte Fehler mit dem Servercode aus und erzeugen gültige Nachrichtenumschläge; gegen Ersatzserver und auf einem Entwicklungsrechner gegen den aktuellen NEXUSWAVE-SERVER mit simulierten Daten erprobt. Beide können das Lese-Token an einen Server senden, der eines verlangt, und seinen Ereignis-Socket mitlesen (in TypeScript braucht das Token auf diesem Socket Node.js). Beide Clients lesen außerdem diesen Messwertverlauf, für alle Knoten oder einen. Beide legen außerdem fest, wie lange er aufbewahrt wird, lesen das Sendeprotokoll und stellen den Leistungszeitplan eines Senders ein, senden ihm einen Leistungssollwert (nur mit simulierten Daten erprobt), schalten das Stilleprotokoll und die laufenden RDS-Texte eines Knotens ein. Beide haben auch die Aufrufe für die Haupt- und Reservekette, die nur einen Zweig wählen. Beide haben auch die Seite eines Knotens: seine Nachrichten, Alarme und den Kettenzustand, die an ihn gesendeten Befehle und deren Antworten sowie die MQTT-Topics; die Bibliothek führt keinen Befehl aus. Die Befehle sind mit einem Ersatz-Broker erprobt. Beide Clients decken außerdem die Verkehrsmeldungen und Notfallwarnungen des RDS ab (Schalter, Bestätigung, Beenden einer Warnung, die Warnungen im Sendeprotokoll) sowie die Routen für Kopplung und Suche; mit keinem Empfänger erprobt.
 
 ## Bildschirmfotos
 

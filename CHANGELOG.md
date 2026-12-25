@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.6] - Clients for pairing and emergency warnings
+
 - A server switch lets operators start an emergency alarm or test too (changed by an administrator, off at the factory), with the same confirmation and record. Not checked against receivers.
 - Both clients read and change the switches of traffic messages and emergency warnings of RDS (`rdsAlerts`, `saveRdsAlerts`, `endRdsWarning` / `rds_alerts`, `save_rds_alerts`, `end_rds_warning`); `sendRds` / `send_rds` take `confirm` for an alarm or a test, which the client never adds by itself, and the emission log carries the `warnings`. It needs a NEXUSWAVE-SERVER that has these routes; no receiver has been tried.
 - Both clients have the calls for pairing a phone by QR and for the discovery switch (`pairingSettings`, `savePairingSettings`, `pairingCode`, `pairingFacts` and their Python names).
