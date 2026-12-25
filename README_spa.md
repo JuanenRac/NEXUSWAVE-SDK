@@ -25,13 +25,13 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Dónde está:** versión 0.0.5. Por ahora hay las primeras piezas de la cadena de audio, probadas solo con pruebas automáticas y en simulación; el resto de las funciones de abajo están previstas. Nada se ha probado en hardware real.
+**Dónde está:** versión 0.0.6. Por ahora hay las primeras piezas de la cadena de audio, probadas solo con pruebas automáticas y en simulación; el resto de las funciones de abajo están previstas. Nada se ha probado en hardware real.
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE es una plataforma modular de nodos, subsistemas y herramientas para generar, procesar, distribuir, supervisar y controlar radiodifusión FM analógica. Trabaja con MPX en banda base; no genera ni amplifica RF.
 
-Librerías para que otros programas hablen con NEXUSWAVE-SERVER por su interfaz documentada, en TypeScript y en Python. Llaman al API y construyen los mensajes de un nodo; no contienen lógica de servidor. Ambos clientes leen GET /api/v1/chain de forma estricta, lanzan errores tipados con el código del servidor y construyen envolventes de mensaje válidas; probado contra servidores de pruebas y, en un equipo de desarrollo, contra el NEXUSWAVE-SERVER actual con datos simulados. Ambos pueden enviar el token de lectura a un servidor que lo pida y escuchar su socket de eventos (en TypeScript, el token en ese socket requiere Node.js). Los dos clientes leen además ese histórico de lecturas, de todos los nodos o de uno. Los dos eligen además cuánto se conserva, leen el registro de emisión y configuran el horario de potencia de un transmisor y le envían una consigna de potencia (probado solo con datos simulados), activan o desactivan el registro de silencios y los textos en directo del RDS de un nodo. Los dos tienen además las llamadas de las cadenas principal y de reserva, que solo eligen una rama. Los dos tienen también la parte del nodo: sus mensajes, alarmas y estado de la cadena, las órdenes que se le envían y sus respuestas, y los topics MQTT; la librería no ejecuta ninguna orden. Las órdenes se prueban con un broker de pruebas.
+Librerías para que otros programas hablen con NEXUSWAVE-SERVER por su interfaz documentada, en TypeScript y en Python. Llaman al API y construyen los mensajes de un nodo; no contienen lógica de servidor. Ambos clientes leen GET /api/v1/chain de forma estricta, lanzan errores tipados con el código del servidor y construyen envolventes de mensaje válidas; probado contra servidores de pruebas y, en un equipo de desarrollo, contra el NEXUSWAVE-SERVER actual con datos simulados. Ambos pueden enviar el token de lectura a un servidor que lo pida y escuchar su socket de eventos (en TypeScript, el token en ese socket requiere Node.js). Los dos clientes leen además ese histórico de lecturas, de todos los nodos o de uno. Los dos eligen además cuánto se conserva, leen el registro de emisión y configuran el horario de potencia de un transmisor y le envían una consigna de potencia (probado solo con datos simulados), activan o desactivan el registro de silencios y los textos en directo del RDS de un nodo. Los dos tienen además las llamadas de las cadenas principal y de reserva, que solo eligen una rama. Los dos tienen también la parte del nodo: sus mensajes, alarmas y estado de la cadena, las órdenes que se le envían y sus respuestas, y los topics MQTT; la librería no ejecuta ninguna orden. Las órdenes se prueban con un broker de pruebas. Los dos clientes cubren además los mensajes de tráfico y avisos de emergencia del RDS (interruptores, confirmación, terminar un aviso, los avisos del registro de emisión) y las rutas de emparejado y descubrimiento; no se ha probado ningún receptor.
 
 ## Capturas de pantalla
 
