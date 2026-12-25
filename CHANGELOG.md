@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.5] - Meters, history, node side and RDS clients
+
 - Power types follow the server contract: the report of a node gives `frequency_mhz` and `power_control`, and a power limited to the maximum of the node is told in `limited` (timetable status and answer of `setPower`).
 - Both clients send one power setpoint to the node of a transmitter (`setPower` / `set_power`) and read and switch the silence log (`emissionSettings`, `saveEmissionSettings` / `emission_settings`, `save_emission_settings`). The power timetable takes `mute` and `send`, and its answer carries what holds the level, the report of the node and the last order. It needs a NEXUSWAVE-SERVER that has these routes; nothing here switches RF on.
 - Node side in both clients: the `transmitter.status` message (`transmitterStatus` / `transmitter_status`), the order `transmitter.power.set` with the reasons a node answers with, and the history kind `transmitter`.
