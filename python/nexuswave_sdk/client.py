@@ -136,8 +136,8 @@ class NexuswaveClient:
     # Power of a transmitter. With ``send`` on, the level of the timetable goes to the node; nothing here switches RF on.
 
     def set_power(self, node_id: str, power_w: float, *, timeout_ms: int | None = None) -> dict[str, Any]:
-        """One power setpoint by hand, in watts; administrator or technician. The node applies its own maximum: follow the
-        order with ``commands``. Refused with the code ``timetable`` when the timetable of the node sends its power, and with
+        """One power setpoint by hand, in watts; administrator or technician. A power above the maximum of the node is sent as that
+        maximum and the answer carries ``limited``; follow the order with ``commands``. Refused with the code ``timetable`` when the timetable of the node sends its power, and with
         ``fault``, ``interlock`` or ``mute`` while the node is held (then only 0 W is taken)."""
         body: dict[str, Any] = {"power_w": power_w}
         if timeout_ms is not None:

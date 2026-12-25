@@ -30,7 +30,7 @@ export interface PowerSchedule {
 export type PowerHold = "fault" | "interlock" | "mute";
 export type PowerReason = "override" | "slot" | "default" | PowerHold;
 
-/** The last `transmitter.status` of the node; `stale` when it is old. */
+/** The last `transmitter.status` of the node; `stale` when it is old, and then it holds nothing. */
 export interface PowerNodeReport {
   reported_ms: number;
   stale: boolean;
@@ -41,6 +41,15 @@ export interface PowerNodeReport {
   fault: boolean;
   interlock_open: boolean;
   muted: boolean;
+  /** Absent on an older server. */
+  frequency_mhz?: number | null;
+  power_control?: boolean | null;
+}
+
+/** A power asked for above the maximum of the node, limited to it. */
+export interface PowerLimited {
+  requested_w: number;
+  max_w: number;
 }
 
 /** The last power order sent by the timetable. */
@@ -61,5 +70,6 @@ export interface PowerStatus {
   simulated: boolean;
   node: PowerNodeReport | null;
   order: PowerOrder | null;
+  limited?: PowerLimited;
   changes: { at_ms: number; power_w: number; reason: PowerReason }[];
 }

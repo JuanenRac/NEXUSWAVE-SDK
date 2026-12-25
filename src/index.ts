@@ -4,13 +4,13 @@
 import { readChain, type ChainStatus } from "./chain";
 import type { EmissionLog, EmissionSettings } from "./emission";
 import type { HistoryData, HistoryIndex, HistorySettings } from "./history";
-import type { PowerSchedule, PowerStatus } from "./power";
+import type { PowerLimited, PowerSchedule, PowerStatus } from "./power";
 import type { RdsLive, RdsPreview, RdsProgramme, RdsSource, RdsSourceTestResult, RdsSourceValue } from "./rds";
 
 export { readChain, validChainNode, type ChainMeters, type ChainNode, type ChainStatus, type ChannelLevel } from "./chain";
 export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySeries, HistorySeriesInfo, HistorySettings } from "./history";
 export type { EmissionEntry, EmissionLog, EmissionSettings, Silence } from "./emission";
-export type { PowerHold, PowerNodeReport, PowerOrder, PowerReason, PowerSchedule, PowerSlot, PowerStatus } from "./power";
+export type { PowerHold, PowerLimited, PowerNodeReport, PowerOrder, PowerReason, PowerSchedule, PowerSlot, PowerStatus } from "./power";
 export type {
   RdsInterrupt, RdsLive, RdsNameFrame, RdsPart, RdsPreview, RdsProgramme, RdsRotation, RdsSlot, RdsSource, RdsSourceStatus,
   RdsSourceTestResult, RdsSourceValue,
@@ -323,9 +323,9 @@ export class NexuswaveClient {
    * `commands`. Refused with the code `timetable` when the timetable of the node sends its power, and with `fault`, `interlock`
    * or `mute` while the node is held (then only 0 W is taken).
    */
-  setPower(nodeId: string, powerW: number, options: { timeoutMs?: number } = {}): Promise<CommandState> {
+  setPower(nodeId: string, powerW: number, options: { timeoutMs?: number } = {}): Promise<CommandState & { limited?: PowerLimited }> {
     const body = { power_w: powerW, ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }) };
-    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/power`, { method: "POST", body }) as Promise<CommandState>;
+    return this.admin(`/nodes/${encodeURIComponent(nodeId)}/power`, { method: "POST", body }) as Promise<CommandState & { limited?: PowerLimited }>;
   }
 
   async powerSchedule(nodeId: string): Promise<PowerStatus> {
