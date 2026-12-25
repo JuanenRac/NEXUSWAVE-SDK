@@ -28,6 +28,10 @@ Two clients with the same calls: TypeScript (`src/index.ts`) and Python (`python
 | `alarms`, `acknowledgeAlarm` | `alarms`, `acknowledge_alarm` | alarms of the nodes and saying that one was seen |
 | `sendCommand`, `commands` | `send_command`, `commands` | orders to nodes and how they ended; the one that switches RF on needs `confirm` |
 | `sendRds` | `send_rds` | the RDS settings of a station to an RDS node; they appear in `commands` as `rds.apply` |
+| `rdsAlerts`, `saveRdsAlerts` | `rds_alerts`, `save_rds_alerts` | the switches of traffic messages (TMC) and emergency warnings (EWS), off from the factory, and the warnings that are on |
+| `endRdsWarning` | `end_rds_warning` | end the alarm or test of a node; an alarm is started with `sendRds` and `confirm` |
+| `pairingSettings`, `savePairingSettings` | `pairing_settings`, `save_pairing_settings` | the switches of pairing by QR and of discovery, off from the factory |
+| `pairingCode`, `pairingFacts` | `pairing_code`, `pairing_facts` | a one use code for a QR and what it opens |
 | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | `server_info`, `server_logs`, `diagnostics`, `restart_server` | the server itself |
 | `redundancy`, `redundancyEvents` | `redundancy`, `redundancy_events` | main and backup chains: selected leg, health and switching events |
 | `selectRedundancyLeg`, `releaseRedundancy`, `unlockRedundancy` | `select_redundancy_leg`, `release_redundancy`, `unlock_redundancy` | select a leg by hand, end that and clear the locks; RF is never switched on |

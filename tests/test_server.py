@@ -303,6 +303,8 @@ class ContractTest(unittest.TestCase):
                 lambda: sdk.upload_update("server", b"", "s"), lambda: sdk.apply_update("p", "server"),
                 lambda: sdk.rollback_update("server", "server"), lambda: sdk.renew_recovery_codes("p"), sdk.alarms,
                 lambda: sdk.acknowledge_alarm("n", "c"), lambda: sdk.send_command("n", "identify"), sdk.commands, lambda: sdk.send_rds("n", "s"),
+                sdk.rds_alerts, lambda: sdk.save_rds_alerts(ews=True), lambda: sdk.end_rds_warning("n"), sdk.pairing_settings,
+                lambda: sdk.save_pairing_settings(pairing=True), sdk.pairing_code, lambda: sdk.pairing_facts("c"),
                 sdk.redundancy, lambda: sdk.redundancy_events("c"), lambda: sdk.select_redundancy_leg("c", "main"),
                 lambda: sdk.release_redundancy("c"), lambda: sdk.unlock_redundancy("c"), sdk.automation, sdk.automation_schedule,
                 lambda: sdk.save_automation_schedule({}), sdk.automation_history, lambda: sdk.override_automation("s", "p"),
