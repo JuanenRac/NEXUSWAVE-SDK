@@ -56,6 +56,37 @@ test("alarms are read like the nodes and the rest goes as an account", async () 
   assert.deepEqual(sent[1].body, { node_id: "tx-1", code: "hot" });
 });
 
+test("alarm languages, network readings and notices go to their routes", async () => {
+  const calls: { method: string; path: string; authorization?: string; body: unknown }[] = [];
+  const fetcher = (async (input: URL, init: RequestInit = {}) => {
+    const headers = (init.headers ?? {}) as Record<string, string>;
+    calls.push({ method: init.method ?? "GET", path: input.pathname + input.search, authorization: headers.authorization, body: init.body === undefined ? undefined : JSON.parse(String(init.body)) });
+    return Response.json({ active: [], history: [], result: "off" });
+  }) as typeof fetch;
+  const client = new NexuswaveClient("http://127.0.0.1:9", "ingest", fetcher, 5000, "read", "admin");
+  await client.alarms({ lang: "es" });
+  await client.alarmSettings();
+  await client.saveAlarmSettings(null);
+  await client.network();
+  await client.saveNetworkSettings(false);
+  await client.noticeChannels();
+  await client.saveNoticeChannels({ telegram: { enabled: false } });
+  assert.equal(await client.testNotice("email"), "off");
+  await client.sendReport({ subject: "s", text: "t" });
+  assert.deepEqual(calls.map((call) => [call.method, call.path, call.authorization, call.body]), [
+    ["GET", "/api/v1/alarms?lang=es", "Bearer read", undefined],
+    ["GET", "/api/v1/alarm-settings", "Bearer read", undefined],
+    ["PUT", "/api/v1/alarm-settings", "Bearer admin", { message_language: null }],
+    ["GET", "/api/v1/network", "Bearer read", undefined],
+    ["PUT", "/api/v1/network", "Bearer admin", { path_alarm: false }],
+    ["GET", "/api/v1/notices", "Bearer admin", undefined],
+    ["PUT", "/api/v1/notices", "Bearer admin", { telegram: { enabled: false } }],
+    ["POST", "/api/v1/notices/test", "Bearer admin", { channel: "email" }],
+    ["POST", "/api/v1/notices/report", "Bearer ingest", { subject: "s", text: "t" }],
+  ]);
+  await assert.rejects(new NexuswaveClient("http://127.0.0.1:9").sendReport({ subject: "s", text: "t" }), /ingest token/);
+});
+
 test("the wait of a refusal is kept", async () => {
   const limited = () => Response.json({ error: "rate_limited" }, { status: 429, headers: { "retry-after": "7" } });
   const { client } = standIn(limited);

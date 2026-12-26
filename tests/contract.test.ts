@@ -45,7 +45,9 @@ test("the client and the server have the same routes", { skip: SKIP }, async () 
     () => sdk.saveRdsLive("n", {} as RdsProgramme), () => sdk.previewRdsLive({} as RdsProgramme, 0),
     () => sdk.testRdsSource({} as RdsSource), () => sdk.pushRdsSourceValue("n", "s", { text: "t" }), () => sdk.updateStatus(), () => sdk.checkUpdate("server"),
     () => sdk.uploadUpdate("server", new Uint8Array(1), "s"), () => sdk.applyUpdate("p", "server"),
-    () => sdk.rollbackUpdate("server", "server"), () => sdk.logout(),
+    () => sdk.rollbackUpdate("server", "server"), () => sdk.alarmSettings(), () => sdk.saveAlarmSettings(null),
+    () => sdk.network(), () => sdk.saveNetworkSettings(true), () => sdk.noticeChannels(), () => sdk.saveNoticeChannels({}),
+    () => sdk.testNotice("email"), () => sdk.sendReport({ subject: "s", text: "t" }), () => sdk.logout(),
   ];
   for (const call of calls) {
     try {

@@ -294,9 +294,54 @@ class NexuswaveClient:
 
     # Alarms of the nodes and orders to them.
 
-    def alarms(self) -> dict[str, list[dict[str, Any]]]:
-        """``active`` alarms, the worst first, and their ``history``, newest first. Read like the node list."""
-        return self._request("/api/v1/alarms")
+    def alarms(self, lang: str | None = None) -> dict[str, list[dict[str, Any]]]:
+        """``active`` alarms, the worst first, and their ``history``, newest first. Read like the node list. With ``lang``
+        (``en``, ``es``, ``de``, ``fr``, ``it``, ``ja``, ``zh`` or ``pt``) they carry the titles the server knows and the
+        messages it can say in that language."""
+        return self._request("/api/v1/alarms" + ("" if lang is None else "?" + urlencode({"lang": lang})))
+
+    def alarm_settings(self) -> dict[str, Any]:
+        """The language of the alarm messages for clients that ask for none (``message_language``)."""
+        return self._request("/api/v1/alarm-settings")
+
+    def save_alarm_settings(self, message_language: str | None) -> dict[str, Any]:
+        """Administrator or technician; None goes back to the messages as the nodes write them."""
+        return self._admin("PUT", "/alarm-settings", {"message_language": message_language})
+
+    # Readings of the audio that arrives over the network.
+
+    def network(self) -> dict[str, Any]:
+        """The last readings of each node (``nodes``) and whether one path down raises an alarm (``path_alarm``)."""
+        return self._request("/api/v1/network")
+
+    def save_network_settings(self, path_alarm: bool) -> dict[str, Any]:
+        """Switch the alarm of one path down on or off; administrator or technician."""
+        return self._admin("PUT", "/network", {"path_alarm": path_alarm})
+
+    # Reports by e-mail and Telegram, both off from the factory.
+
+    def notice_channels(self) -> dict[str, Any]:
+        """The two channels, without the password and the token; administrator."""
+        return self._admin("GET", "/notices")
+
+    def save_notice_channels(self, *, email: dict[str, Any] | None = None, telegram: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Change one channel or both; administrator. ``password`` and ``token`` are only written, and ``""`` removes them."""
+        body = {name: value for name, value in (("email", email), ("telegram", telegram)) if value is not None}
+        return self._admin("PUT", "/notices", body)
+
+    def test_notice(self, channel: str) -> str:
+        """Send a test by ``email`` or ``telegram`` and say how it ended; administrator. At most 30 notices in an hour."""
+        return self._admin("POST", "/notices/test", {"channel": channel}, timeout=max(self.timeout, 30.0))["result"]
+
+    def send_report(self, subject: str, text: str, files: list[tuple[str, bytes]] | None = None) -> dict[str, str]:
+        """Send a report by the channels that are on; it takes the ingest token, as ``send`` does. ``files`` are pairs of a
+        name ending in .pdf, .csv or .json and its content."""
+        if self.ingest_token is None:
+            raise ValueError("an ingest token is needed to send reports")
+        body: dict[str, Any] = {"subject": subject, "text": text}
+        if files:
+            body["files"] = [{"name": name, "data": base64.b64encode(data).decode("ascii")} for name, data in files]
+        return self._call("POST", "/api/v1/notices/report", self.ingest_token, body, timeout=max(self.timeout, 30.0))
 
     def acknowledge_alarm(self, node_id: str, code: str) -> dict[str, Any]:
         """Say that an active alarm has been seen; administrator, technician or operator."""

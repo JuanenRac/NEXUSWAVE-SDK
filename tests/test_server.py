@@ -312,7 +312,9 @@ class ContractTest(unittest.TestCase):
                 sdk.emission_settings, lambda: sdk.save_emission_settings(True), lambda: sdk.set_power("n", 1),
                 lambda: sdk.power_schedule("n"), lambda: sdk.save_power_schedule("n", {}), lambda: sdk.rds_live("n"),
                 lambda: sdk.save_rds_live("n", {}), lambda: sdk.preview_rds_live({}, 0), lambda: sdk.test_rds_source({}),
-                lambda: sdk.push_rds_source_value("n", "s", text="t"), sdk.logout,
+                lambda: sdk.push_rds_source_value("n", "s", text="t"), sdk.alarm_settings, lambda: sdk.save_alarm_settings(None),
+                sdk.network, lambda: sdk.save_network_settings(True), sdk.notice_channels, lambda: sdk.save_notice_channels(),
+                lambda: sdk.test_notice("email"), lambda: sdk.send_report("s", "t"), sdk.logout,
             ):
                 try:
                     call()

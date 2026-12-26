@@ -5,6 +5,8 @@ import { readChain, type ChainStatus } from "./chain";
 import type { EmissionLog, EmissionSettings } from "./emission";
 import type { PairingCode, PairingFacts, PairingSettings, PairingSwitches } from "./pairing";
 import type { RdsAlerts, RdsAlertSwitches } from "./warnings";
+import type { NetworkStatus } from "./network";
+import type { NoticeChange, NoticeChannel, NoticeChannels, NoticeDelivery, NoticeReport, NoticeResult } from "./notices";
 import type { HistoryData, HistoryIndex, HistorySettings } from "./history";
 import type { PowerLimited, PowerSchedule, PowerStatus } from "./power";
 import type { RdsLive, RdsPreview, RdsProgramme, RdsSource, RdsSourceTestResult, RdsSourceValue } from "./rds";
@@ -14,6 +16,8 @@ export type { HistoryData, HistoryIndex, HistoryKind, HistoryPoint, HistorySerie
 export type { EmissionEntry, EmissionLog, EmissionSettings, Silence } from "./emission";
 export type { PairingCode, PairingFacts, PairingSettings, PairingSwitches } from "./pairing";
 export type { RdsAlerts, RdsAlertSwitches, RdsWarning } from "./warnings";
+export type { NetworkMetrics, NetworkNode, NetworkStatus } from "./network";
+export type { EmailChannel, MailSecurity, NoticeChange, NoticeChannel, NoticeChannels, NoticeDelivery, NoticeReport, NoticeResult, TelegramChannel } from "./notices";
 export type { PowerHold, PowerLimited, PowerNodeReport, PowerOrder, PowerReason, PowerSchedule, PowerSlot, PowerStatus } from "./power";
 export type {
   RdsInterrupt, RdsLive, RdsNameFrame, RdsPart, RdsPreview, RdsProgramme, RdsRotation, RdsSlot, RdsSource, RdsSourceStatus,
@@ -68,9 +72,22 @@ export interface AlarmState {
   acknowledged_by?: string;
   since_ms: number;
   updated_ms: number;
+  /** With a language asked for: the title of a code the server has words for, and what to do about it. */
+  title?: string;
+  action?: string;
+}
+
+/** The languages the server can say the alarms in. */
+export type AlarmLanguage = "en" | "es" | "de" | "fr" | "it" | "ja" | "zh" | "pt";
+
+export interface AlarmSettings {
+  /** The language of the messages for a client that asks for none; null, as from the factory, leaves them as written. */
+  message_language: AlarmLanguage | null;
 }
 
 export interface AlarmHistoryEntry {
+  /** With a language asked for: the title of a code the server has words for. */
+  title?: string;
   node_id: string;
   code: string;
   severity: Severity;
@@ -530,9 +547,65 @@ export class NexuswaveClient {
 
   // Alarms of the nodes and orders to them.
 
-  /** Active alarms, the worst first, and their history, newest first. Read like the node list. */
-  async alarms(): Promise<{ active: AlarmState[]; history: AlarmHistoryEntry[] }> {
-    return (await this.request("/api/v1/alarms", this.readHeaders())) as { active: AlarmState[]; history: AlarmHistoryEntry[] };
+  /**
+   * Active alarms, the worst first, and their history, newest first. Read like the node list. With `lang` they carry the
+   * titles the server knows and the messages it can say in that language.
+   */
+  async alarms(options: { lang?: AlarmLanguage } = {}): Promise<{ active: AlarmState[]; history: AlarmHistoryEntry[] }> {
+    const path = `/api/v1/alarms${options.lang === undefined ? "" : `?lang=${encodeURIComponent(options.lang)}`}`;
+    return (await this.request(path, this.readHeaders())) as { active: AlarmState[]; history: AlarmHistoryEntry[] };
+  }
+
+  /** The language of the alarm messages for clients that ask for none. Read like the node list. */
+  async alarmSettings(): Promise<AlarmSettings> {
+    return (await this.request("/api/v1/alarm-settings", this.readHeaders())) as AlarmSettings;
+  }
+
+  /** Administrator or technician; null goes back to the messages as the nodes write them. */
+  saveAlarmSettings(messageLanguage: AlarmLanguage | null): Promise<AlarmSettings> {
+    return this.admin("/alarm-settings", { method: "PUT", body: { message_language: messageLanguage } }) as Promise<AlarmSettings>;
+  }
+
+  // Readings of the audio that arrives over the network.
+
+  /** The last readings of each node and the switch of the path warning. Read like the node list. */
+  async network(): Promise<NetworkStatus> {
+    return (await this.request("/api/v1/network", this.readHeaders())) as NetworkStatus;
+  }
+
+  /** Switch the alarm of one path down on or off; administrator or technician. */
+  saveNetworkSettings(pathAlarm: boolean): Promise<NetworkStatus> {
+    return this.admin("/network", { method: "PUT", body: { path_alarm: pathAlarm } }) as Promise<NetworkStatus>;
+  }
+
+  // Reports by e-mail and Telegram, both off from the factory.
+
+  /** The two channels, without the password and the token; administrator. */
+  noticeChannels(): Promise<NoticeChannels> {
+    return this.admin("/notices") as Promise<NoticeChannels>;
+  }
+
+  /** Change one channel or both; administrator. */
+  saveNoticeChannels(change: NoticeChange): Promise<NoticeChannels> {
+    return this.admin("/notices", { method: "PUT", body: change }) as Promise<NoticeChannels>;
+  }
+
+  /** Send a test by one channel and say how it ended; administrator. At most 30 notices in an hour. */
+  async testNotice(channel: NoticeChannel): Promise<NoticeResult> {
+    const answer = await this.admin("/notices/test", { method: "POST", body: { channel }, timeoutMs: 30_000 });
+    return (answer as { result: NoticeResult }).result;
+  }
+
+  /** Send a report by the channels that are on; it takes the ingest token, as `send` does. */
+  async sendReport(report: NoticeReport): Promise<NoticeDelivery> {
+    if (this.ingestToken === null) throw new Error("an ingest token is needed to send reports");
+    return (await this.request("/api/v1/notices/report", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${this.ingestToken}` },
+      body: JSON.stringify(report),
+      redirect: "error",
+      signal: AbortSignal.timeout(Math.max(this.timeoutMs, 30_000)),
+    })) as NoticeDelivery;
   }
 
   /** Say that an active alarm has been seen; administrator, technician or operator. */
