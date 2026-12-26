@@ -11,6 +11,7 @@ import socket
 import sys
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -33,7 +34,7 @@ class Recorder(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    do_GET = do_POST = do_PATCH = do_DELETE = _record
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = _record
 
     def log_message(self, *args):
         pass
@@ -54,6 +55,24 @@ class CallTest(unittest.TestCase):
         self.assertEqual(len(Recorder.seen), 1)
         method, path, token, _, body = Recorder.seen[0]
         return method, path, token, json.loads(body) if body else None
+
+    def test_the_calls_of_alarm_languages_network_and_notices(self):
+        client = NexuswaveClient(self.url, "ing", read_token="rd", admin_token="adm")
+        self.assertEqual(self.sent(client.alarms, "es")[:3], ("GET", "/api/v1/alarms?lang=es", "Bearer rd"))
+        self.assertEqual(self.sent(client.alarms)[:2], ("GET", "/api/v1/alarms"))
+        self.assertEqual(self.sent(client.alarm_settings)[:2], ("GET", "/api/v1/alarm-settings"))
+        self.assertEqual(self.sent(client.save_alarm_settings, None), ("PUT", "/api/v1/alarm-settings", "Bearer adm", {"message_language": None}))
+        self.assertEqual(self.sent(client.network)[:2], ("GET", "/api/v1/network"))
+        self.assertEqual(self.sent(client.save_network_settings, False), ("PUT", "/api/v1/network", "Bearer adm", {"path_alarm": False}))
+        self.assertEqual(self.sent(client.notice_channels)[:3], ("GET", "/api/v1/notices", "Bearer adm"))
+        self.assertEqual(self.sent(client.save_notice_channels, telegram={"enabled": False}),
+                         ("PUT", "/api/v1/notices", "Bearer adm", {"telegram": {"enabled": False}}))
+        with mock.patch.dict(ANSWER, {"result": "off"}):
+            self.assertEqual(client.test_notice("email"), "off")
+        self.assertEqual(self.sent(client.send_report, "s", "t", [("a.csv", b"x,y")]),
+                         ("POST", "/api/v1/notices/report", "Bearer ing", {"subject": "s", "text": "t", "files": [{"name": "a.csv", "data": "eCx5"}]}))
+        with self.assertRaises(ValueError):
+            NexuswaveClient(self.url).send_report("s", "t")
 
     def test_every_call_of_an_administrator_and_of_the_own_account(self):
         client = NexuswaveClient(self.url, admin_token="adm")

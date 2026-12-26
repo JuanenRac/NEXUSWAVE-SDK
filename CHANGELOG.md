@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Both clients read the alarms in one of the eight languages (`alarms({ lang })` / `alarms(lang)`) and read and set the language of the alarm messages of the server (`alarmSettings`, `saveAlarmSettings` / `alarm_settings`, `save_alarm_settings`).
+- Both clients read the readings of audio from the network, the two paths included, and switch the path alarm (`network`, `saveNetworkSettings` / `network`, `save_network_settings`). Two real paths have not been tried.
+- Both clients set up and test the e-mail and Telegram channels of the server and send a report by them (`noticeChannels`, `saveNoticeChannels`, `testNotice`, `sendReport` and their Python names). Tried against stand-in servers only.
+
 ## [0.0.6] - Clients for pairing and emergency warnings
 
 - A server switch lets operators start an emergency alarm or test too (changed by an administrator, off at the factory), with the same confirmation and record. Not checked against receivers.
