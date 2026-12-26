@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Project manifest: maturity `functional` and evidence `simulator`, shown by the README files and the banner. Tried with automated tests and simulation, not on real hardware.
 - Shared project tool: `ctest` runs with `--no-tests=error`, so a test build that registers no test fails instead of passing.
 - The changelog is no longer merged with `merge=union`, which left entries repeated or in the wrong section.
 - Both clients read the alarms in one of the eight languages (`alarms({ lang })` / `alarms(lang)`) and read and set the language of the alarm messages of the server (`alarmSettings`, `saveAlarmSettings` / `alarm_settings`, `save_alarm_settings`).
