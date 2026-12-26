@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Shared project tool: `ctest` runs with `--no-tests=error`, so a test build that registers no test fails instead of passing.
+- The changelog is no longer merged with `merge=union`, which left entries repeated or in the wrong section.
 - Both clients read the alarms in one of the eight languages (`alarms({ lang })` / `alarms(lang)`) and read and set the language of the alarm messages of the server (`alarmSettings`, `saveAlarmSettings` / `alarm_settings`, `save_alarm_settings`).
 - Both clients read the readings of audio from the network, the two paths included, and switch the path alarm (`network`, `saveNetworkSettings` / `network`, `save_network_settings`). Two real paths have not been tried.
 - Both clients set up and test the e-mail and Telegram channels of the server and send a report by them (`noticeChannels`, `saveNoticeChannels`, `testNotice`, `sendReport` and their Python names). Tried against stand-in servers only.
