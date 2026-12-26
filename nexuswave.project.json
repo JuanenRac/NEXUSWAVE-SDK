@@ -10,8 +10,8 @@
     "Python"
   ],
   "deployment_target": "Applications that integrate with NEXUSWAVE-SERVER",
-  "maturity": "scaffolding",
-  "evidence": "none",
+  "maturity": "functional",
+  "evidence": "simulator",
   "hardware_bound": false,
   "family": "Foundation",
   "parent": null,
